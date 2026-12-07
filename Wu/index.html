@@ -2702,6 +2702,51 @@ for kernel in ["linear", "poly", "rbf", "sigmoid"]:
 
 
 
+<div class="definition-container">
+  <div class="definition-title"><span style="color: #FF0000;">*</span>A Local Version for MNIST</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div style="font-size: 40px;">
+
+<p style="font-size: 20px;">Download <a href="./files/mnist.npz" download>MNIST dataset</a>, load it directly without an internet connection</p>
+
+```
+import numpy as np
+from sklearn.svm import SVC
+
+# 1. Load MNIST handwritten digits from a local file
+with np.load("mnist.npz") as data:
+    X_train, y_train = data["x_train"], data["y_train"]
+    X_test, y_test = data["x_test"], data["y_test"]
+
+# Flatten each 28 × 28 image into 784 features
+X_train = X_train.reshape(-1, 784)
+X_test = X_test.reshape(-1, 784)
+
+# Normalize pixel values to [0, 1]
+X_train = X_train / 255.0
+X_test = X_test / 255.0
+
+# 2. Use 5,000 training images to make training faster
+X_train = X_train[:5000]
+y_train = y_train[:5000]
+
+# 3. Create an SVM model with an RBF kernel
+model = SVC(kernel="rbf")
+
+# 4. Train the model
+model.fit(X_train, y_train)
+
+# 5. Test the model
+accuracy = model.score(X_test, y_test)
+print(round(accuracy * 100, 2), "%")
+```
+</div>
+   </div>
+</div>
+
+
+
 <div class="question-container">
   <div class="question-title">Questions</div>
   <div class="question-shadebox">
