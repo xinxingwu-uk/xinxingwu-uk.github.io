@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Course websites and teaching materials by Xinxing Wu at Kentucky State University.">
+  <title>Courses | Xinxing Wu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202833;
+      --muted: #626c79;
+      --line: #e2e7ed;
+      --link: #174e87;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 30px 24px 18px; }
+    header { padding-bottom: 13px; border-bottom: 2px solid #283e55; }
+    h1 { margin: 0 0 3px; font-size: 27px; font-weight: 650; letter-spacing: -.035em; line-height: 1.2; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .year { margin-top: 18px; }
+    .year-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #aab7c4; }
+    .year-heading h2 { font-size: 21px; font-weight: 650; letter-spacing: -.025em; margin: 0; }
+    .year-placeholder { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .semesters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding-top: 12px; align-items: start; }
+    .semester-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 0 7px; border-bottom: 1px solid #aab7c4; }
+    h3 { font-size: 17px; font-weight: 650; letter-spacing: -.015em; margin: 0; }
+    .count { font-size: 11px; color: var(--muted); }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { border-bottom: 1px solid var(--line); }
+    .course { display: grid; grid-template-columns: 65px minmax(0, 1fr) 14px; gap: 7px; align-items: center; min-height: 36px; padding: 8px 4px; text-decoration: none; color: var(--ink); transition: background-color .15s ease; }
+    .course-code { color: var(--link); font-weight: 650; white-space: nowrap; font-size: 13px; }
+    .course-name { font-size: 13px; }
+    .arrow { color: #788797; text-align: right; font-size: 13px; }
+    .course:hover { background: #f5f8fb; }
+    .course:hover .course-name, .course:hover .arrow { color: var(--link); }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+    .repository { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--muted); text-decoration: none; }
+    .repository:hover { color: var(--link); text-decoration: underline; }
+    footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    @media (max-width: 760px) {
+      .container { padding: 22px 18px 16px; }
+      .semesters { grid-template-columns: 1fr; gap: 18px; padding-top: 12px; }
+      .course { min-height: 42px; }
+      footer { margin-top: 22px; }
+    }
+    @media print {
+      .container { max-width: none; padding: 0; }
+      .semesters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .repository, .arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Course Websites</h1>
+      <p>Xinxing Wu &middot; Kentucky State University</p>
+    </header>
+
+    <main>
+      <section class="year" aria-labelledby="year2026">
+        <div class="year-heading">
+          <h2 id="year2026">2026</h2>
+          <span class="count">12 courses</span>
+        </div>
+        <div class="semesters">
+
+      <!-- Spring 2026: course directory names are lowercase.
+           The Homepage/index.html suffix is assumed; verify against each folder. -->
+      <section aria-labelledby="spring2026">
+        <div class="semester-heading">
+          <h3 id="spring2026">Spring 2026</h3>
+          <span class="count">5 courses</span>
+        </div>
+        <ul>
+          <li><a class="course" href="./spring2026/cos109/index.html"><span class="course-code">COS 109</span><span class="course-name">Principles of Computer Science II</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./spring2026/cos340/index.html"><span class="course-code">COS 340</span><span class="course-name">Data Structures and Algorithm Analysis</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./spring2026/cos475/index.html"><span class="course-code">COS 475</span><span class="course-name">Game Design and Development</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./spring2026/cos502/index.html"><span class="course-code">COS 502</span><span class="course-name">Computer Science Foundations I</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./spring2026/cos506/index.html"><span class="course-code">COS 506</span><span class="course-name">Advanced Programming</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        </ul>
+        <a class="repository" href="https://github.com/xinxingwu-uk/xinxingwu-uk.github.io/tree/main/spring2026">Semester files on GitHub &#8599;</a>
+      </section>
+	  
+      <!-- Fall 2026 -->
+      <section aria-labelledby="fall2026">
+        <div class="semester-heading">
+          <h3 id="fall2026">Fall 2026</h3>
+          <span class="count">7 courses</span>
+        </div>
+        <ul>
+          <li><a class="course" href="./fall2026/COS107/COS107.html"><span class="course-code">COS 107</span><span class="course-name">Problem Solving, Logic &amp; Design</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS109/COS109.html"><span class="course-code">COS 109</span><span class="course-name">Principles of Computer Science II</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS310/COS310.html"><span class="course-code">COS 310</span><span class="course-name">Discrete Computing Structures</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS460/COS460.html"><span class="course-code">COS 460</span><span class="course-name">Artificial Intelligence</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS502/COS502.html"><span class="course-code">COS 502</span><span class="course-name">Computer Science Foundations I</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS504/COS504.html"><span class="course-code">COS 504</span><span class="course-name">Computer Science Foundations II</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+          <li><a class="course" href="./fall2026/COS537/OS537.html"><span class="course-code">COS 537</span><span class="course-name">Artificial Intelligence (Graduate)</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
+        </ul>
+        <a class="repository" href="https://github.com/xinxingwu-uk/xinxingwu-uk.github.io/tree/main/fall2026">Semester files on GitHub &#8599;</a>
+      </section>
+
+        </div>
+      </section>
+
+      <section class="year" aria-labelledby="year2027">
+        <div class="year-heading">
+          <h2 id="year2027">2027</h2>
+        </div>
+        <p class="year-placeholder">TBD</p>
+      </section>
+    </main>
+
+    <footer>&copy; 2026 Xinxing Wu</footer>
+  </div>
+</body>
+</html>
