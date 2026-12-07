@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVM | Handwritten Digit Recognition</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif}
+#stage{position:fixed;inset:0;background:#fff;overflow:hidden}#video,#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#video.mirror{transform:scaleX(-1)}[hidden]{display:none!important}#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:5px;color:#555}.placeholder strong{font-size:21px;color:#111}
+.hud{position:absolute;inset:0;padding:8px;pointer-events:none;z-index:2}.panel-dark,.card-light{background:rgba(255,255,255,.12);border:1px solid #0002;border-radius:10px;color:#111;pointer-events:auto;text-shadow:0 0 3px #fff,0 0 6px #fff}
+.top-wrap{width:fit-content;max-width:calc(100% - 100px)}.top{padding:8px 12px}.eyebrow{font-size:10px;font-weight:750;letter-spacing:.12em;color:#244c84}h1{font-size:clamp(20px,2.4vw,32px);line-height:1.15;margin:2px 0 4px}.instruction{margin:0;font-size:13px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:7px}
+button,.file{font:inherit;font-size:13px;font-weight:650;padding:6px 10px;border:1px solid #0003;border-radius:6px;background:#ffffff24;color:#111;cursor:pointer;pointer-events:auto;text-shadow:0 0 3px #fff}button.primary,.file.primary-file{background:#2f68d1;color:#fff;border-color:#7fa9ff;text-shadow:none}button:disabled,.file:has(input:disabled){opacity:.45;cursor:not-allowed}button:focus-visible,.file:focus-within{outline:2px solid #2f68d1;outline-offset:2px}.file{position:relative;display:inline-block}.file input{position:absolute;width:1px;height:1px;opacity:0}.modelname,.status,.hint{font-size:12px;overflow-wrap:anywhere}.status{margin-top:6px}.mirror-label{display:inline-flex;align-items:center;gap:4px;font-size:12px}.mirror-label input{accent-color:#2f68d1}.hide-btn{position:absolute;top:8px;right:8px}.hud.collapsed .top-wrap{display:none}
+.bottom{position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}.results,.details{padding:17px 22px}.results{max-width:65%;min-width:210px}.result-title{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.digit{font-size:clamp(32px,5vw,60px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}.details{padding:20px 25px;min-width:330px;max-width:410px}.details summary{cursor:pointer;font-size:18px;font-weight:650}.detail-body{display:flex;gap:11px;align-items:center;margin-top:8px}.preview{width:110px;height:110px;image-rendering:pixelated;background:#000;border-radius:3px}.votes{display:grid;grid-template-columns:repeat(2,auto);gap:4px 12px;font-size:16px}.details p{margin:6px 0 0;font-size:16px}.bottom .hint{font-size:15px}.bottom .details .hint{font-size:16px}
+.outline{fill:none;stroke:#20d858;stroke-width:3;stroke-dasharray:9 6;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #0008)}.outline.pending{stroke:#e3a21b}.tag-bg{fill:#15973b;stroke:#096323;stroke-width:1}.tag{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+@media(max-width:600px){.top-wrap{max-width:100%;padding-right:0}.top{padding-top:35px}.bottom{gap:5px}.results{min-width:130px}.details{min-width:0;max-width:50%}.detail-body{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="placeholder" class="placeholder">
+    <strong>Camera off</strong>
+    <span>Start camera or upload an image.</span>
+  </div>
+  <video id="video" class="mirror" autoplay playsinline muted hidden></video>
+  <img id="photo" alt="Uploaded handwriting" hidden>
+  <svg id="overlay" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true"></svg>
+</div>
+
+<div class="hud" id="hud">
+  <button id="toggleHud" class="hide-btn panel-dark" aria-expanded="true">Hide controls</button>
+  <div class="top-wrap panel-dark">
+    <div class="top">
+      <div class="eyebrow">MNIST · RBF SVM</div>
+      <h1>Handwritten Digit Recognition</h1>
+      <p class="instruction">Dashed box required · One digit per box · Local SVM</p>
+      <div class="controls">
+        <label class="file primary-file">Load SVM model<input id="modelFile" type="file" accept=".json,application/json"></label>
+        <span id="modelName" class="modelname">Select svm_model.json</span>
+      </div>
+      <div class="controls">
+        <button id="start" class="primary">Start camera</button>
+        <button id="stop" disabled>Stop camera</button>
+        <label class="file">Upload image<input id="upload" type="file" accept="image/*"></label>
+        <label class="mirror-label"><input id="mirror" type="checkbox" checked> Mirror</label>
+        <label class="mirror-label"><input id="voice" type="checkbox" checked> Voice</label>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Load model to begin.</div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="results card-light">
+      <div class="result-title">Recognized digits</div>
+      <div id="digit" class="digit" aria-live="polite">–</div>
+      <div id="count" class="hint">No digits</div>
+    </div>
+    <details class="details card-light">
+      <summary>28 × 28 · SVM votes</summary>
+      <div class="detail-body">
+        <canvas id="preview" class="preview" width="28" height="28"></canvas>
+        <div id="votes" class="votes"></div>
+      </div>
+      <p class="hint">First digit · Votes, not probabilities.</p>
+    </details>
+  </div>
+</div>
+
+<script>
+class RbfSVM {
+  constructor(m) {
+    if (m.format !== 'mnist-rbf-svc-v1') throw Error('Unrecognized model format.');
+    this.classes = m.classes;
+    this.gamma = m.gamma;
+    this.counts = m.n_support;
+    this.coef = m.dual_coef;
+    this.bias = m.intercept;
+    this.vectors = m.support_vectors.map(v => Float64Array.from(v, p => p / 255));
+    this.size = this.vectors[0].length;
+    this.starts = [];
+    let offset = 0;
+    for (const n of this.counts) { this.starts.push(offset); offset += n; }
+    if (offset !== this.vectors.length || this.classes.length < 3) throw Error('Invalid model.');
+  }
+  predict(x) {
+    if (x.length !== this.size) throw Error('Incorrect number of features.');
+    const kernels = new Float64Array(this.vectors.length);
+    for (let s = 0; s < this.vectors.length; s++) {
+      let d2 = 0;
+      const v = this.vectors[s];
+      for (let p = 0; p < x.length; p++) {
+        const d = x[p] - v[p];
+        d2 += d * d;
+      }
+      kernels[s] = Math.exp(-this.gamma * d2);
+    }
+    const votes = Array(this.classes.length).fill(0);
+    let pair = 0;
+    for (let i = 0; i < this.classes.length; i++) {
+      for (let j = i + 1; j < this.classes.length; j++) {
+        let f = 0;
+        for (let s = this.starts[i]; s < this.starts[i] + this.counts[i]; s++) f += this.coef[j - 1][s] * kernels[s];
+        for (let s = this.starts[j]; s < this.starts[j] + this.counts[j]; s++) f += this.coef[i][s] * kernels[s];
+        f += this.bias[pair++];
+        votes[f > 0 ? i : j]++;
+      }
+    }
+    let winner = 0;
+    for (let i = 1; i < votes.length; i++) if (votes[i] > votes[winner]) winner = i;
+    return { digit: this.classes[winner], votes };
+  }
+}
+
+const $ = id => document.getElementById(id);
+const video = $('video'), photo = $('photo'), overlay = $('overlay');
+const previewCanvas = $('preview');
+let model = null, stream = null, starting = false, loading = false;
+let source = null, timer = null, busy = false, photoURL = null;
+let lastFrame = null, lastResults = [], lastVideoTime = -1;
+let tracks = [], boxTracks = [], stableText = '', stableFrames = 0, lastSpokenText = '', absentSince = null;
+
+const frameCanvas = document.createElement('canvas');
+const frameCtx = frameCanvas.getContext('2d', { willReadFrequently: true });
+
+function report(text) { $('status').textContent = text; }
+function stopLive() { if (timer !== null) clearTimeout(timer); timer = null; }
+
+function resetStability() {
+  tracks=[]; boxTracks=[]; stableText=''; stableFrames=0; lastSpokenText=''; absentSince=null;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function speakDigits(text) {
+  if (!$('voice').checked || !window.speechSynthesis || !text || text===lastSpokenText || speechSynthesis.speaking || speechSynthesis.pending) return;
+  const digits=text.split(' ');
+  const phrase=digits.length===1 ? 'Hi, this is number '+digits[0]+'.' : 'Hi, these are the numbers '+digits.join(', ')+'.';
+  const u=new SpeechSynthesisUtterance(phrase); u.lang='en-US'; u.rate=.94;
+  try { speechSynthesis.speak(u); lastSpokenText=text; } catch(e) { /* Recognition continues without audio. */ }
+}
+$('voice').onchange=()=>{if(!$('voice').checked && window.speechSynthesis)speechSynthesis.cancel();else lastSpokenText='';};
+// Target a 120 ms frame cadence, counting the processing time instead of adding it.
+function liveTick() {
+  if(!stream || source!==video || !model) return;
+  const t=performance.now();
+  if(video.readyState>=2 && video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;scan();}
+  timer=setTimeout(liveTick,Math.max(16,120-(performance.now()-t)));
+}
+function startLive() { stopLive(); lastVideoTime=-1; liveTick(); }
+function updateButtons() {
+  $('start').disabled = !!stream || starting;
+  $('stop').disabled = !stream;
+  $('modelFile').disabled = loading;
+  $('upload').disabled = starting;
+}
+function clearPhoto() {
+  photo.hidden = true;
+  photo.removeAttribute('src');
+  if (photoURL) URL.revokeObjectURL(photoURL);
+  photoURL = null;
+  if (source === photo) source = null;
+}
+function stopCamera() {
+  stopLive();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  video.srcObject = null;
+  video.hidden = true;
+  if (source === video) source = null;
+  clearResults();
+  if (!source) $('placeholder').hidden = false;
+  updateButtons();
+}
+function clearResults() {
+  resetStability();
+  overlay.replaceChildren();
+  lastFrame = null;
+  lastResults = [];
+  $('digit').textContent = '–';
+  $('count').textContent = 'No digits';
+  const pc = previewCanvas.getContext('2d');
+  pc.fillStyle = 'black'; pc.fillRect(0,0,28,28);
+  $('votes').replaceChildren();
+}
+
+
+$('modelFile').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  stopLive();
+  loading = true;
+  model = null;
+  clearResults();
+  updateButtons();
+  $('modelName').textContent = 'Loading ' + file.name + '…';
+  report('Reading trained SVM parameters…');
+  try {
+    const data = JSON.parse(await file.text());
+    const k = data.classes?.length, n = data.support_vectors?.length;
+    if (data.format !== 'mnist-rbf-svc-v1' || k !== 10 || !data.classes.every((v,i)=>v===i) || !n ||
+        !Number.isFinite(data.gamma) || data.gamma <= 0 || data.n_support?.length !== k ||
+        !data.n_support.every(v=>Number.isInteger(v)&&v>0) || data.n_support.reduce((a,b)=>a+b,0)!==n ||
+        data.dual_coef?.length!==k-1 || !data.dual_coef.every(r=>r.length===n&&r.every(Number.isFinite)) ||
+        data.intercept?.length!==k*(k-1)/2 || !data.intercept.every(Number.isFinite) ||
+        !data.support_vectors.every(r=>r.length===784&&r.every(v=>Number.isInteger(v)&&v>=0&&v<=255))) {
+      throw Error('Expected the MNIST RBF model exported by the Python program.');
+    }
+    model = new RbfSVM(data);
+    $('modelName').textContent = file.name + ' — loaded';
+    report(stream ? 'Model loaded. Detecting boxed digits…' : 'Model ready. Start camera.');
+  } catch (err) {
+    model = null;
+    $('modelName').textContent = 'No valid model loaded';
+    report('Could not load model: ' + err.message);
+  } finally {
+    loading = false;
+    e.target.value = '';
+    updateButtons();
+    if (model && stream) startLive();
+    else if (model && source === photo) scan();
+  }
+};
+
+$('start').onclick = async () => {
+  starting = true; updateButtons();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw Error('Camera access is unavailable in this browser. Try Chrome or Edge, or use Upload image.');
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    clearPhoto();
+    source = video;
+    video.srcObject = stream;
+    video.hidden = false;
+    $('placeholder').hidden = true;
+    await video.play();
+    // Request continuous optical focus only when the camera supports it.
+    const track=stream.getVideoTracks()[0];
+    if(track?.getCapabilities?.().focusMode?.includes('continuous')) {
+      try { await track.applyConstraints({advanced:[{focusMode:'continuous'}]}); } catch(_) {}
+    }
+    report(model ? 'Waiting for a broken-line box on white paper…' : 'Camera started. Load the SVM model to recognize digits.');
+    if (model) startLive();
+  } catch (err) {
+    stopCamera();
+    report('Camera unavailable: ' + err.message);
+  } finally {
+    starting = false;
+    updateButtons();
+  }
+};
+$('stop').onclick = () => { stopCamera(); report('Camera stopped.'); };
+$('mirror').onchange = () => { video.classList.toggle('mirror', $('mirror').checked); stableText=''; stableFrames=0; renderOverlay(); updateResults(lastResults); };
+$('toggleHud').onclick = () => {
+  const collapsed = $('hud').classList.toggle('collapsed');
+  $('toggleHud').textContent = collapsed ? 'Show controls' : 'Hide controls';
+  $('toggleHud').setAttribute('aria-expanded', String(!collapsed));
+};
+$('upload').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  stopCamera();
+  clearPhoto();
+  photoURL = URL.createObjectURL(file);
+  try {
+    photo.src = photoURL;
+    await photo.decode();
+    photo.hidden = false;
+    $('placeholder').hidden = true;
+    source = photo;
+    if (model) scan();
+    else report('Image loaded. Load the SVM model to recognize digits.');
+  } catch (err) {
+    clearPhoto();
+    $('placeholder').hidden = false;
+    report('Could not read image: ' + err.message);
+  } finally {
+    e.target.value = '';
+  }
+};
+window.addEventListener('pagehide', () => { stopCamera(); clearPhoto(); });
+window.addEventListener('resize', () => { if (source && model) scan(); });
+
+function captureFrame() {
+  const W = source === video ? video.videoWidth : photo.naturalWidth;
+  const H = source === video ? video.videoHeight : photo.naturalHeight;
+  if (!W || !H) return null;
+  const vw = $('stage').clientWidth, vh = $('stage').clientHeight;
+  if (!vw || !vh) return null;
+  const scale = Math.max(vw / W, vh / H);
+  const sw = vw / scale, sh = vh / scale;
+  const sx = (W - sw) / 2, sy = (H - sh) / 2;
+  const outScale = Math.min(1, 1440 / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * outScale));
+  const h = Math.max(1, Math.round(sh * outScale));
+  if(frameCanvas.width!==w||frameCanvas.height!==h){frameCanvas.width=w;frameCanvas.height=h;}
+  frameCtx.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
+  return { rgba: frameCtx.getImageData(0,0,w,h).data, w, h };
+}
+
+function grayscale(rgba, w, h) {
+  const gray = new Uint8Array(w*h);
+  for (let i=0;i<w*h;i++) {
+    const k=i*4;
+    gray[i] = Math.round(0.299*rgba[k] + 0.587*rgba[k+1] + 0.114*rgba[k+2]);
+  }
+  return gray;
+}
+// Both thresholds use the same local mean; compute it once per frame.
+function contrastMasks(rgba,w,h) {
+  const gray=new Uint8Array(w*h), sum=new Float64Array((w+1)*(h+1)), stride=w+1;
+  for(let y=0;y<h;y++) {let row=0;for(let x=0;x<w;x++) {
+    const i=y*w+x,k=i*4,v=Math.round(.299*rgba[k]+.587*rgba[k+1]+.114*rgba[k+2]);
+    gray[i]=v;row+=v;sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+row;
+  }}
+  const r=Math.max(5,Math.round(Math.min(w,h)*.024));
+  const strong=new Uint8Array(w*h),weak=new Uint8Array(w*h);
+  const x0=new Int32Array(w),x1=new Int32Array(w);
+  for(let x=0;x<w;x++){x0[x]=Math.max(0,x-r);x1[x]=Math.min(w,x+r+1);}
+  for(let y=0;y<h;y++){
+    const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1),lo=y0*stride,hi=y1*stride;
+    for(let x=0;x<w;x++){
+      const a=x0[x],b=x1[x],i=y*w+x;
+      const mean=(sum[hi+b]-sum[lo+b]-sum[hi+a]+sum[lo+a])/((b-a)*(y1-y0));
+      const d=mean-gray[i];
+      if(d>Math.max(6,mean*.035))weak[i]=1;
+      if(d>Math.max(15,mean*.105))strong[i]=1;
+    }
+  }
+  return {strong,weak};
+}
+// Look for four straight, broken ink edges, not for the shape of the digit.
+// Join small holes within a dash, but preserve the larger gaps between dashes.
+function dashStats(bits){
+  const n=bits.length;
+  for(let i=1;i<n-1;){if(bits[i]){i++;continue;}let j=i;while(j<n&&!bits[j])j++;if(i>0&&j<n&&j-i<=(n<90?1:2))bits.fill(1,i,j);i=j;}
+  let hits=0,runs=0,gaps=0,maxGap=0,longest=0,first=-1,last=-1;
+  for(let i=0;i<n;){const on=bits[i];let j=i+1;while(j<n&&bits[j]===on)j++;const len=j-i;
+    if(on){hits+=len;if(len>=(n<90?2:3)){runs++;longest=Math.max(longest,len);if(first<0)first=i;last=j-1;}}
+    else if(i>0&&j<n&&len>=(n<90?2:3)){gaps++;maxGap=Math.max(maxGap,len);}i=j;
+  }
+  return {coverage:hits/n,runs,gaps,maxGap,longest,first,last};
+}
+function directionalLines(mask,w,h,vertical){
+  const U=vertical?h:w,V=vertical?w:h,points=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x])points.push(vertical?y:x,vertical?x:y);
+  const pad=Math.ceil(U*.53)+6,bins=Math.ceil((V+2*pad)/2)+3,peaks=[];
+  const minLen=21;
+  const stride=points.length>180000?4:2;
+  for(let deg=-27;deg<=27;deg+=1.5){
+    const a=Math.tan(deg*Math.PI/180),votes=new Uint32Array(bins);
+    for(let i=0;i<points.length;i+=stride)votes[Math.round((points[i+1]-a*points[i]+pad)/2)]++;
+    for(let j=1;j<bins-1;j++)if(votes[j]>=minLen*.23&&votes[j]>=votes[j-1]&&votes[j]>=votes[j+1])peaks.push({a,b:j*2-pad,v:votes[j]});
+  }
+  peaks.sort((a,b)=>b.v-a.v);const lines=[];
+  for(const p of peaks.slice(0,460)){
+    let start=-1,last=-1;
+    const bits=new Uint8Array(U);
+    const gap=Math.max(15,Math.min(54,Math.round(Math.min(w,h)*.105)));
+    function addLine(lo,hi){
+      const len=hi-lo+1;if(len<minLen)return;
+      const stats=dashStats(bits.slice(lo,hi+1));
+      if(stats.coverage<.24||stats.coverage>.94||stats.runs<2||stats.gaps<1||stats.maxGap>len*.46)return;
+      const q={a:p.a,b:p.b,lo,hi,len,quality:stats.coverage,score:len*(.45+stats.coverage)+5*Math.min(6,stats.runs)};
+      if(lines.some(l=>Math.abs(l.a-q.a)<.055&&Math.abs((l.a-q.a)*(q.lo+q.hi)/2+l.b-q.b)<5&&Math.min(l.hi,q.hi)-Math.max(l.lo,q.lo)>.72*Math.min(l.len,q.len)&&Math.max(l.len,q.len)<1.35*Math.min(l.len,q.len)))return;
+      lines.push(q);
+    }
+    function finish(){
+      // A long break between repeated dashes may separate neighboring boxes.
+      const gaps=[];for(let u=start;u<=last;){if(bits[u]){u++;continue;}let v=u;while(v<=last&&!bits[v])v++;if(v-u>=3)gaps.push({lo:u,hi:v-1,len:v-u});u=v;}
+      const lengths=gaps.map(g=>g.len).sort((a,b)=>a-b),median=lengths[Math.floor(lengths.length/2)]||0;
+      let lo=start;
+      for(const g of gaps){if(g.len>Math.max(median*1.65,median+6,12)&&g.lo-lo>=minLen&&last-g.hi>=minLen){addLine(lo,g.lo-1);lo=g.hi+1;}}
+      addLine(lo,last);
+      if(lo!==start)addLine(start,last);
+    }
+    for(let u=0;u<U;u++){
+      const v=Math.round(p.a*u+p.b);let hit=false;
+      for(let dv=-2;dv<=2;dv++){const z=v+dv;if(z>=0&&z<V&&mask[vertical?u*w+z:z*w+u]){hit=true;break;}}
+      if(hit){if(start<0||u-last>gap){if(start>=0)finish();start=u;}bits[u]=1;last=u;}
+    }
+    if(start>=0)finish();
+  }
+  return lines.sort((a,b)=>b.score-a.score).slice(0,80);
+}
+function cross(h,v){const x=(v.a*h.b+v.b)/(1-v.a*h.a);return {x,y:h.a*x+h.b};}
+function rectBounds(q){const xs=q.map(p=>p.x),ys=q.map(p=>p.y);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};}
+function overlap(a,b){let w=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return w*h/Math.min(a.w*a.h,b.w*b.h);}
+function edgeEvidence(mask,w,h,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),n=Math.max(1,Math.round(len)),bits=new Uint8Array(n);
+  const nx=-dy/len,ny=dx/len,band=Math.max(1,Math.min(4,Math.round(len*.019)));
+  for(let i=0;i<n;i++){const t=(i+.5)/n;for(let k=-band;k<=band;k++){
+    const x=Math.round(a.x+t*dx+k*nx),y=Math.round(a.y+t*dy+k*ny);
+    if(x>=0&&x<w&&y>=0&&y<h&&mask[y*w+x]){bits[i]=1;break;}
+  }}
+  const d=dashStats(bits);return {...d,n,ok:d.runs>=2&&d.gaps>=1&&d.maxGap>=Math.max(2,Math.min(5,Math.floor(n*.025)))&&d.coverage>=.22&&d.coverage<=.89&&d.maxGap<=n*.40&&d.first<=n*.24&&d.last>=n*.76&&d.longest<=n*.70};
+}
+// Isolate small elongated ink marks to reduce clutter in the line search.
+function dashMarkMask(mask,w,h){
+  const seen=new Uint8Array(mask.length),out=new Uint8Array(mask.length),marks=[];
+  const maxLen=Math.min(w,h)*.24;
+  for(let i=0;i<mask.length;i++){
+    if(!mask[i]||seen[i])continue;
+    const q=[i];seen[i]=1;let x0=w,y0=h,x1=0,y1=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;
+    for(let k=0;k<q.length;k++){
+      const p=q[k],x=p%w,y=(p/w)|0;
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const xx=x+dx,yy=y+dy;if(xx<0||xx>=w||yy<0||yy>=h)continue;
+        const j=yy*w+xx;if(mask[j]&&!seen[j]){seen[j]=1;q.push(j);}
+      }
+    }
+    const a=x1-x0+1,b=y1-y0+1,L=Math.hypot(a,b),n=q.length;
+    if(n<3||L<3||L>maxLen||n/(a*b)<.15)continue;
+    const x=sx/n,y=sy/n,A=sxx/n-x*x,B=syy/n-y*y,C=sxy/n-x*y;
+    const delta=Math.hypot(A-B,2*C),major=(A+B+delta)/2,minor=Math.max(0,(A+B-delta)/2);
+    if(major<.40||(major+.15)/(minor+.15)<2.8)continue;
+    const theta=.5*Math.atan2(2*C,A-B),ux=Math.cos(theta),uy=Math.sin(theta);
+    let lo=Infinity,hi=-Infinity;
+    for(const j of q){const v=(j%w-x)*ux+(((j/w)|0)-y)*uy;lo=Math.min(lo,v);hi=Math.max(hi,v);}
+    marks.push({x,y,ux,uy,len:hi-lo+1,width:Math.sqrt(12*minor)+1});
+    for(const j of q)out[j]=1;
+  }
+  return {mask:out,marks};
+}
+function median(a){const b=a.slice().sort((x,y)=>x-y);return b[(b.length/2)|0]||0;}
+// Validate independently connected, aligned ink dashes, not just dark pixel runs.
+function independentDashes(marks,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const tolerance=Math.max(2,Math.min(5,L*.026));
+  const parts=[];
+  for(const m of marks){
+    const px=m.x-a.x,py=m.y-a.y,t=px*ux+py*uy,d=Math.abs(px*uy-py*ux);
+    if(t<0||t>L||d>tolerance||Math.abs(m.ux*ux+m.uy*uy)<.91||m.len>L*.46||m.width>Math.max(4,m.len*.68))continue;
+    parts.push({t,len:m.len});
+  }
+  parts.sort((a,b)=>a.t-b.t);
+  if(parts.length<2)return null;
+  const lens=parts.map(p=>p.len),mid=median(lens),clean=parts.filter(p=>p.len>=mid*.40&&p.len<=mid*2.4);
+  if(clean.length<2)return null;
+  const gaps=[],steps=[];
+  for(let i=1;i<clean.length;i++){
+    const step=clean[i].t-clean[i-1].t,gap=step-(clean[i].len+clean[i-1].len)/2;
+    if(gap>=Math.max(1,mid*.12)){gaps.push(gap);steps.push(step);}
+  }
+  if(gaps.length<clean.length-1||Math.max(...gaps)>Math.max(4,mid*2.2)||Math.max(...gaps)>L*.34)return null;
+  if(clean[0].t-clean[0].len/2>L*.24||L-clean.at(-1).t-clean.at(-1).len/2>L*.24)return null;
+  if(steps.length>=2&&Math.max(...steps)>Math.max(4,median(steps)*1.85))return null;
+  return {count:clean.length,mid};
+}
+// Light plain paper is the intended substrate: reject textured or skin-colored regions.
+function paperEvidence(rgba,w,h,q){
+  let good=0,n=0;const light=[];
+  for(let j=1;j<=13;j++)for(let i=1;i<=13;i++){
+    const u=i/14,v=j/14;
+    const x=Math.round((1-v)*((1-u)*q[0].x+u*q[1].x)+v*((1-u)*q[3].x+u*q[2].x));
+    const y=Math.round((1-v)*((1-u)*q[0].y+u*q[1].y)+v*((1-u)*q[3].y+u*q[2].y));
+    if(x<0||y<0||x>=w||y>=h)continue;
+    const k=(y*w+x)*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2],m=(r+g+b)/3;
+    n++;if(m>=100&&Math.max(r,g,b)-Math.min(r,g,b)<=Math.max(29,m*.18)){good++;light.push(m);}
+  }
+  if(!n||good/n<.65)return false;
+  light.sort((a,b)=>a-b);return light[Math.floor(light.length*.90)]-light[Math.floor(light.length*.15)]<55;
+}
+function findStrictBoxes(rgba,w,h,masks){
+  // A second, stronger threshold separates blurred dashes whose faint halos touch.
+  // Both passes require independent marks on all four edges and plain paper.
+  for(const mask of [masks.strong,masks.weak]){
+    const dashes=dashMarkMask(mask,w,h);
+    if(dashes.marks.length<8)continue;
+    const boxes=findDashedRectangles(dashes.mask,mask,w,h,dashes.marks,rgba);
+    if(boxes.length)return boxes;
+  }
+  return [];
+}
+
+// Recover irregular, faint hand-drawn broken borders on actual white paper.
+// A paper-only mask prevents the room, clothing and face edges from participating.
+function paperMask(rgba,w,h,weak){
+  const mask=weak.slice(), W=w+1, sum=new Uint32Array(W*(h+1));
+  for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){
+    const k=(y*w+x)*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+    row+=Math.min(r,g,b)>=155&&Math.max(r,g,b)-Math.min(r,g,b)<=42?1:0;
+    sum[(y+1)*W+x+1]=sum[y*W+x+1]+row;
+  }}
+  const rad=Math.max(5,Math.round(Math.min(w,h)*.016));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){
+    const a=Math.max(0,x-rad),b=Math.min(w,x+rad+1),c=Math.max(0,y-rad),d=Math.min(h,y+rad+1);
+    if((sum[d*W+b]-sum[c*W+b]-sum[d*W+a]+sum[c*W+a])/((b-a)*(d-c))<.78)mask[y*w+x]=0;
+  }
+  return mask;
+}
+function looseLines(mask,w,h,vertical){
+  const U=vertical?h:w,V=vertical?w:h,points=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x])points.push(vertical?y:x,vertical?x:y);
+  const pad=Math.ceil(U*.55)+8,bins=Math.ceil((V+2*pad)/3)+3,peaks=[];
+  for(let deg=-27;deg<=27;deg+=1.5){
+    const a=Math.tan(deg*Math.PI/180),votes=new Uint32Array(bins);
+    for(let i=0;i<points.length;i+=2)votes[Math.round((points[i+1]-a*points[i]+pad)/3)]++;
+    for(let j=1;j<bins-1;j++)if(votes[j]>=9&&votes[j]>=votes[j-1]&&votes[j]>=votes[j+1])peaks.push({a,b:j*3-pad,v:votes[j]});
+  }
+  peaks.sort((a,b)=>b.v-a.v);const lines=[];
+  for(const p of peaks.slice(0,340)){
+    const bits=new Uint8Array(U),band=5;
+    for(let u=0;u<U;u++){
+      const v=Math.round(p.a*u+p.b);
+      for(let d=-band;d<=band;d++){const z=v+d;if(z>=0&&z<V&&mask[vertical?u*w+z:z*w+u]){bits[u]=1;break;}}
+    }
+    let start=-1,last=-1;
+    function finish(){if(start<0)return;const len=last-start+1;if(len<24)return;
+      const st=dashStats(bits.slice(start,last+1));if(st.coverage<.26)return;
+      const q={a:p.a,b:p.b,lo:start,hi:last,len,score:len*st.coverage};
+      if(!lines.some(l=>Math.abs(l.a-q.a)<.065&&Math.abs((l.a-q.a)*(q.lo+q.hi)/2+l.b-q.b)<9&&Math.min(l.hi,q.hi)-Math.max(l.lo,q.lo)>.75*Math.min(l.len,q.len)))lines.push(q);
+    }
+    for(let u=0;u<U;u++)if(bits[u]){if(start<0||u-last>Math.max(18,Math.min(60,U*.075))){finish();start=u;}last=u;}finish();
+  }
+  return lines.sort((a,b)=>b.score-a.score).slice(0,64);
+}
+function looseEdge(mask,w,h,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),n=Math.round(L),bits=new Uint8Array(n),band=Math.max(2,Math.min(10,Math.round(L*.028)));
+  for(let i=0;i<n;i++){const t=(i+.5)/n;for(let k=-band;k<=band;k++){
+    const x=Math.round(a.x+t*dx-k*dy/L),y=Math.round(a.y+t*dy+k*dx/L);
+    if(x>=0&&x<w&&y>=0&&y<h&&mask[y*w+x]){bits[i]=1;break;}
+  }}
+  const e=dashStats(bits);let gapCount=0;
+  // Real breaks must be longer than minor pixel dropout, away from the corners.
+  for(let i=0;i<n;){if(bits[i]){i++;continue;}let j=i;while(j<n&&!bits[j])j++;if(i>n*.07&&j<n*.93&&j-i>=Math.max(3,n*.025))gapCount++;i=j;}
+  return {...e,broken:gapCount>0&&e.runs>=2,ok:e.coverage>=.34&&e.first<=n*.27&&e.last>=n*.73&&e.maxGap<=n*.48};
+}
+function loosePaperBoxes(rgba,w,h,weak){
+  const mask=paperMask(rgba,w,h,weak),H=looseLines(mask,w,h,false),V=looseLines(mask,w,h,true),out=[];
+  for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){
+    let t=H[i],b=H[j],mid=(t.lo+t.hi+b.lo+b.hi)/4;
+    if(t.a*mid+t.b>b.a*mid+b.b)[t,b]=[b,t];
+    const dy=(b.a-t.a)*mid+b.b-t.b,span=Math.min(t.len,b.len);
+    if(dy<27||Math.abs(t.a-b.a)>.28||Math.min(t.hi,b.hi)-Math.max(t.lo,b.lo)<.50*span||Math.max(t.len,b.len)>1.9*span)continue;
+    const tol=Math.max(9,span*.24),left=[],right=[];
+    for(const v of V){const p=cross(t,v),q=cross(b,v),ht=q.y-p.y;
+      if(ht<27||Math.abs(v.lo-p.y)>Math.max(9,ht*.25)||Math.abs(v.hi-q.y)>Math.max(9,ht*.25))continue;
+      const dl=Math.abs(p.x-t.lo)+Math.abs(q.x-b.lo),dr=Math.abs(p.x-t.hi)+Math.abs(q.x-b.hi);
+      if(dl<2*tol)left.push({v,p,q,err:dl});if(dr<2*tol)right.push({v,p,q,err:dr});
+    }
+    for(const l of left)for(const r of right){
+      if(l.v===r.v||Math.abs(l.v.a-r.v.a)>.30)continue;
+      const a=r.p.x-l.p.x,c=r.q.x-l.q.x;if(Math.min(a,c)<27||Math.min(a,c)/Math.max(a,c)<.62||a/dy<.40||a/dy>2.4)continue;
+      if(Math.abs(t.a+l.v.a)>.44||Math.abs(b.a+r.v.a)>.44)continue;
+      const quad=[l.p,r.p,r.q,l.q],bounds=rectBounds(quad);
+      if(bounds.x<1||bounds.y<1||bounds.x+bounds.w>w-1||bounds.y+bounds.h>h-1||!paperEvidence(rgba,w,h,quad))continue;
+      const e=quad.map((p,k)=>looseEdge(mask,w,h,p,quad[(k+1)%4]));
+      if(!e.every(x=>x.ok)||e.filter(x=>x.broken).length<2)continue;
+      const score=e.reduce((n,x)=>n+x.coverage,0)/4-(l.err+r.err)/(5*span);
+      out.push({quad,bounds,score});
+    }
+  }
+  out.sort((a,b)=>b.score-a.score);const selected=[];
+  for(const b of out){if(!selected.some(s=>overlap(s.bounds,b.bounds)>.45))selected.push(b);if(selected.length===12)break;}
+  return selected;
+}
+function findBoxes(rgba,w,h){
+  const masks=contrastMasks(rgba,w,h);
+  const strict=findStrictBoxes(rgba,w,h,masks);
+  if(strict.length)return strict;
+  return loosePaperBoxes(rgba,w,h,masks.weak);
+}
+function findDashedRectangles(searchMask,mask,w,h,marks,rgba){
+  const H=directionalLines(searchMask,w,h,false),V=directionalLines(searchMask,w,h,true),candidates=[];
+  const minSide=26;
+  for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){
+    let t=H[i],b=H[j];const mid=(t.lo+t.hi+b.lo+b.hi)/4;
+    if(t.a*mid+t.b>b.a*mid+b.b)[t,b]=[b,t];
+    const dy=(b.a-t.a)*mid+b.b-t.b;
+    if(dy<minSide||Math.abs(t.a-b.a)>.24)continue;
+    const span=Math.min(t.len,b.len),common=Math.min(t.hi,b.hi)-Math.max(t.lo,b.lo);
+    if(common<.52*span||Math.max(t.len,b.len)>1.8*span)continue;
+    const tol=Math.max(6,span*.19),left=[],right=[];
+    for(const v of V){
+      const p=cross(t,v),q=cross(b,v),ht=q.y-p.y;
+      if(ht<minSide||Math.abs(v.lo-p.y)>Math.max(7,ht*.20)||Math.abs(v.hi-q.y)>Math.max(7,ht*.20))continue;
+      const dl=Math.abs(p.x-t.lo)+Math.abs(q.x-b.lo),dr=Math.abs(p.x-t.hi)+Math.abs(q.x-b.hi);
+      if(dl<2*tol)left.push({v,p,q,err:dl});if(dr<2*tol)right.push({v,p,q,err:dr});
+    }
+    for(const l of left)for(const r of right){
+      if(l.v===r.v||Math.abs(l.v.a-r.v.a)>.24)continue;
+      const a=r.p.x-l.p.x,c=r.q.x-l.q.x;
+      if(a<minSide||c<minSide||Math.min(a,c)/Math.max(a,c)<.65||a/dy<.36||a/dy>2.8)continue;
+      if(Math.abs(t.a+l.v.a)>.40||Math.abs(b.a+r.v.a)>.40)continue;
+      const quad=[l.p,r.p,r.q,l.q],bounds=rectBounds(quad);
+      if(bounds.x<1||bounds.y<1||bounds.x+bounds.w>w-1||bounds.y+bounds.h>h-1)continue;
+      const edges=quad.map((p,k)=>edgeEvidence(mask,w,h,p,quad[(k+1)%4]));
+      if(!edges.every(e=>e.ok)||edges.reduce((n,e)=>n+e.runs,0)<8)continue;
+      const verified=quad.map((p,k)=>independentDashes(marks,p,quad[(k+1)%4]));
+      if(!verified.every(Boolean)||verified.reduce((n,e)=>n+e.count,0)<10)continue;
+      const lengths=verified.map(e=>e.mid);
+      if(Math.max(...lengths)>Math.max(4,Math.min(...lengths)*2.8)||!paperEvidence(rgba,w,h,quad))continue;
+      const score=edges.reduce((n,e)=>n+Math.min(e.coverage,.72)+.045*Math.min(e.runs,7)-.20*e.maxGap/e.n,0)/4-(l.err+r.err)/(5*span);
+      candidates.push({quad,bounds,score});
+    }
+  }
+  // Reject a merged outer rectangle when two smaller boxes explain its interior.
+  const filtered=candidates.filter(c=>!candidates.some(a=>a!==c&&a.bounds.w*a.bounds.h<c.bounds.w*c.bounds.h*.72&&overlap(a.bounds,c.bounds)>.92&&candidates.some(b=>b!==c&&b!==a&&b.bounds.w*b.bounds.h<c.bounds.w*c.bounds.h*.72&&overlap(b.bounds,c.bounds)>.92&&overlap(a.bounds,b.bounds)<.12&&(a.bounds.w*a.bounds.h+b.bounds.w*b.bounds.h)>c.bounds.w*c.bounds.h*.60&&a.score>=c.score-.12&&b.score>=c.score-.12)));
+  filtered.sort((a,b)=>b.score-a.score);
+  const selected=[];for(const c of filtered){if(!selected.some(s=>overlap(c.bounds,s.bounds)>.45))selected.push(c);if(selected.length>=12)break;}
+  return selected;
+}
+function interior(rgba,w,h,q){
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), outW=Math.max(24,Math.min(300,Math.round((d(q[0],q[1])+d(q[3],q[2]))*.5))),outH=Math.max(24,Math.min(300,Math.round((d(q[0],q[3])+d(q[1],q[2]))*.5)));
+  const out=new Uint8ClampedArray(outW*outH*4),margin=.09;
+  for(let y=0;y<outH;y++)for(let x=0;x<outW;x++){
+    const u=margin+(1-2*margin)*(x+.5)/outW,v=margin+(1-2*margin)*(y+.5)/outH;
+    const px=(1-v)*((1-u)*q[0].x+u*q[1].x)+v*((1-u)*q[3].x+u*q[2].x),py=(1-v)*((1-u)*q[0].y+u*q[1].y)+v*((1-u)*q[3].y+u*q[2].y);
+    const xx=Math.max(0,Math.min(w-1,Math.round(px))),yy=Math.max(0,Math.min(h-1,Math.round(py))),i=(y*outW+x)*4,j=(yy*w+xx)*4;
+    out[i]=rgba[j];out[i+1]=rgba[j+1];out[i+2]=rgba[j+2];out[i+3]=255;
+  }return {rgba:out,w:outW,h:outH};
+}
+function cropInterior(rgba,w,h,box){return interior(rgba,w,h,box.quad);}
+function otsu(hist, n) {
+  let total = 0;
+  for (let i=0;i<256;i++) total += i*hist[i];
+  let sum=0, weight=0, best=-1, threshold=0;
+  for (let i=0;i<256;i++) {
+    weight += hist[i];
+    sum += i*hist[i];
+    if (!weight || weight===n) continue;
+    const diff = sum/weight - (total-sum)/(n-weight);
+    const score = weight*(n-weight)*diff*diff;
+    if (score > best) { best = score; threshold = i; }
+  }
+  return threshold;
+}
+function digitFeatures(roi) {
+  const {rgba,w,h} = roi;
+  if (w < 12 || h < 12) return null;
+  const gray = grayscale(rgba,w,h);
+  const border = [];
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+    if (x < Math.max(2, w*0.06) || x >= w - Math.max(2, w*0.06) || y < Math.max(2,h*0.06) || y >= h - Math.max(2,h*0.06)) border.push(gray[y*w+x]);
+  }
+  border.sort((a,b)=>a-b);
+  const bg = border[(border.length*0.55)|0] ?? 255;
+  const ink = new Uint8Array(w*h), hist = new Uint32Array(256);
+  const invert = true;
+  for (let i=0;i<gray.length;i++) {
+    const v = invert ? 255-gray[i] : gray[i];
+    ink[i] = v; hist[v]++;
+  }
+  const base = invert ? 255-bg : bg;
+  const t = Math.max(otsu(hist, ink.length), Math.min(250, base + 10), 20);
+  const seen = new Uint8Array(w*h);
+  const pieces = [];
+  for (let i=0;i<ink.length;i++) {
+    if (seen[i] || ink[i] <= t) continue;
+    const q=[i]; seen[i]=1; let x0=w,y0=h,x1=0,y1=0;
+    for (let p=0;p<q.length;p++) {
+      const at=q[p], x=at%w, y=(at/w)|0;
+      if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y;
+      for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) {
+        const xx=x+dx, yy=y+dy;
+        if (xx<0||xx>=w||yy<0||yy>=h) continue;
+        const j=yy*w+xx;
+        if (!seen[j] && ink[j] > t) { seen[j]=1; q.push(j); }
+      }
+    }
+    const area = q.length, bw = x1-x0+1, bh = y1-y0+1;
+    if (area < Math.max(4, w*h*0.0008)) continue;
+    if (bw < 2 || bh < 2) continue;
+    // Ignore components that are probably leftover border fragments hugging the edge.
+    const edgeTouch = (x0 <= 1) + (y0 <= 1) + (x1 >= w-2) + (y1 >= h-2);
+    if (edgeTouch >= 2 && area < w*h*0.06) continue;
+    pieces.push({q,area,x0,y0,x1,y1,bw,bh});
+  }
+  if (!pieces.length) return null;
+  pieces.sort((a,b)=>b.area-a.area);
+  const keep = [pieces[0]];
+  const main = pieces[0];
+  for (const p of pieces.slice(1)) {
+    const cx = (p.x0+p.x1)/2, cy=(p.y0+p.y1)/2;
+    const mx = (main.x0+main.x1)/2, my=(main.y0+main.y1)/2;
+    const dist = Math.hypot(cx-mx, cy-my);
+    if (p.area >= main.area*0.08 && dist < Math.max(main.bw,main.bh)*0.9) keep.push(p);
+  }
+  let x0=w,y0=h,x1=0,y1=0, peak=0, count=0;
+  for (const p of keep) for (const i of p.q) {
+    const x=i%w,y=(i/w)|0;
+    if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y;
+    if (ink[i] > peak) peak = ink[i];
+    count++;
+  }
+  const bw = x1-x0+1, bh = y1-y0+1;
+  if (bh < h*.22 || count < Math.max(6,w*h*.0015) || count > w*h*.45) return null;
+  const crop = document.createElement('canvas');
+  crop.width = bw+8; crop.height = bh+8;
+  const cc = crop.getContext('2d');
+  cc.fillStyle='black'; cc.fillRect(0,0,crop.width,crop.height);
+  
+  const rad = Math.max(0,Math.min(5,Math.round(Math.max(bw,bh)*.05-count/(bw+bh))));
+  cc.fillStyle='white';
+  for (const p of keep) for (const i of p.q) {
+    const x=i%w - x0 + 4, y=((i/w)|0) - y0 + 4;
+    cc.fillRect(x-rad, y-rad, 1+rad*2, 1+rad*2);
+  }
+  const fit = document.createElement('canvas'); fit.width = fit.height = 28;
+  const fc = fit.getContext('2d',{willReadFrequently:true});
+  fc.fillStyle='black'; fc.fillRect(0,0,28,28); fc.imageSmoothingQuality='high';
+  const ratio = 20 / Math.max(bw+2*rad, bh+2*rad);
+  const dw = crop.width*ratio, dh = crop.height*ratio;
+  fc.drawImage(crop, (28-dw)/2, (28-dh)/2, dw, dh);
+  const pix = fc.getImageData(0,0,28,28).data;
+  let mass=0,mx=0,my=0;
+  for (let i=0;i<784;i++) { const v=pix[i*4]; mass+=v; mx+=(i%28)*v; my+=((i/28)|0)*v; }
+  if (!mass) return null;
+  const centerCanvas=document.createElement('canvas');centerCanvas.width=centerCanvas.height=28;
+  const centered = centerCanvas.getContext('2d',{willReadFrequently:true});
+  centered.fillStyle='black'; centered.fillRect(0,0,28,28);
+  centered.drawImage(fit, Math.round(13.5-mx/mass), Math.round(13.5-my/mass));
+  const out = centered.getImageData(0,0,28,28).data;
+  return Float64Array.from({length:784}, (_,i)=>out[i*4]/255);
+}
+
+function isMirrored() { return source === video && $('mirror').checked; }
+function renderOverlay() {
+  overlay.replaceChildren();
+  if (!lastFrame) return;
+  const w = overlay.clientWidth, h = overlay.clientHeight;
+  overlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  for (const item of lastResults) {
+    const x = isMirrored() ? lastFrame.w - item.bounds.x - item.bounds.w : item.bounds.x;
+    const y = item.bounds.y;
+    const rx = x / lastFrame.w * w, ry = y / lastFrame.h * h;
+    const rw = item.bounds.w / lastFrame.w * w, rh = item.bounds.h / lastFrame.h * h;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    rect.setAttribute('points',item.quad.map(p=>`${(isMirrored()?lastFrame.w-p.x:p.x)/lastFrame.w*w},${p.y/lastFrame.h*h}`).join(' '));
+    rect.setAttribute('class', 'outline'); overlay.appendChild(rect);
+    if (!item.result) continue;
+    const size = Math.max(30, Math.min(50, rw*0.35));
+    const tx = Math.min(w-size/2-2, Math.max(size/2+2, rx+rw-size/2));
+    const ty = ry > size+8 ? ry-size/2-6 : Math.min(h-size/2-4, ry+size/2+6);
+    const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    bg.setAttribute('x', tx-size/2); bg.setAttribute('y', ty-size/2); bg.setAttribute('width', size); bg.setAttribute('height', size); bg.setAttribute('rx', 7); bg.setAttribute('class', 'tag-bg');
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', tx); text.setAttribute('y', ty+1); text.setAttribute('font-size', size*0.74); text.setAttribute('class', 'tag');
+    text.textContent = item.result.digit;
+    overlay.append(bg, text);
+  }
+}
+function orderedResults(results) {
+  const arr = results.filter(r=>r.result).map(r => ({...r, sx: isMirrored() ? -(r.bounds.x+r.bounds.w) : r.bounds.x, cy: r.bounds.y + r.bounds.h/2 }));
+  arr.sort((a,b)=>a.cy-b.cy);
+  const rows=[];
+  for (const item of arr) {
+    let row = rows.find(r => Math.abs(r.cy-item.cy) < 0.45*Math.min(r.h,item.bounds.h));
+    if (!row) { row = {cy:item.cy,h:item.bounds.h,items:[]}; rows.push(row); }
+    row.items.push(item);
+  }
+  return rows.flatMap(r => r.items.sort((a,b)=>a.sx-b.sx));
+}
+function updateResults(results) {
+  const arr = orderedResults(results);
+  $('digit').textContent = arr.length ? arr.map(r=>r.result.digit).join(' ') : '–';
+  $('count').textContent = arr.length ? `${arr.length} digit${arr.length===1?'':'s'} · in screen reading order` : 'No digits';
+  $('votes').replaceChildren();
+  if (!arr.length) {const pc=previewCanvas.getContext('2d');pc.fillStyle='black';pc.fillRect(0,0,28,28);return;}
+  const first = arr[0];
+  const pc = previewCanvas.getContext('2d');
+  const img = pc.createImageData(28,28);
+  for (let i=0;i<784;i++) {
+    const v = Math.round(first.features[i]*255);
+    img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=v; img.data[i*4+3]=255;
+  }
+  pc.putImageData(img,0,0);
+  first.result.votes.forEach((v,i)=>{
+    const el = document.createElement('span');
+    el.textContent = `${model.classes[i]}: ${v}`;
+    $('votes').appendChild(el);
+  });
+}
+// Only current, verified dashed boxes are eligible. No stale regions survive.
+function iou(a,b){const x=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),y=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return x*y/Math.max(1,a.w*a.h+b.w*b.h-x*y);}
+function confirmBoxes(boxes,still=false){
+  const previous=boxTracks,used=new Set();
+  boxTracks=boxes.map(b=>{
+    let best=-1,score=.35;
+    previous.forEach((p,i)=>{if(!used.has(i)){const v=iou(p.bounds,b.bounds);if(v>score){best=i;score=v;}}});
+    if(best>=0)used.add(best);
+    return {...b,boxRun:still?2:best<0?1:previous[best].boxRun+1};
+  });
+  return boxTracks;
+}
+// Confirm labels independently, without retaining stale or contradictory predictions.
+function trackResults(raw,still=false){
+  if(still){tracks=[];return raw;}
+  const previous=tracks,used=new Set();
+  tracks=raw.map(item=>{
+    let best=-1,score=.35;
+    previous.forEach((t,i)=>{if(!used.has(i)){const v=iou(t.bounds,item.bounds);if(v>score){score=v;best=i;}}});
+    const t=best<0?null:previous[best];if(t)used.add(best);
+    const digit=item.result?.digit??null;
+    const run=digit===null?0:t?.candidate===digit?t.run+1:1;
+    const quad=t?item.quad.map((p,i)=>({x:.8*p.x+.2*t.quad[i].x,y:.8*p.y+.2*t.quad[i].y})):item.quad;
+    const confirmed=run>=2&&item.boxRun>=2;
+    return {...item,quad,bounds:rectBounds(quad),candidate:digit,run,missed:0,result:confirmed?item.result:null,features:confirmed?item.features:null};
+  });
+  return tracks;
+}
+function scan() {
+  if(!model||!source||busy)return;
+  busy=true;
+  try{
+    const frame=captureFrame();
+    if(!frame){clearResults();return;}
+    if(lastFrame&&(frame.w!==lastFrame.w||frame.h!==lastFrame.h))resetStability();
+    const still=source===photo;
+    const boxes=confirmBoxes(findBoxes(frame.rgba,frame.w,frame.h),still);
+    // Strict gate: no currently detected dashed box -> no feature extraction or SVM call.
+    if(!boxes.length){
+      tracks=[];stableText='';stableFrames=0;
+      if(absentSince===null)absentSince=performance.now();
+      if(performance.now()-absentSince>=900)lastSpokenText='';
+      if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+      lastFrame=frame;lastResults=[];renderOverlay();updateResults([]);
+      report('Waiting for a broken-line box on white paper…');return;
+    }
+    absentSince=null;
+    const raw=boxes.map(box=>{
+      const features=digitFeatures(cropInterior(frame.rgba,frame.w,frame.h,box));
+      return {...box,features,result:features?model.predict(features):null};
+    });
+    const results=trackResults(raw,still);
+    lastFrame=frame;lastResults=results;renderOverlay();updateResults(results);
+    const ordered=orderedResults(results),text=ordered.map(r=>r.result.digit).join(' ');
+    // Speak only when every visible verified box has a stable digit.
+    if(text&&ordered.length===boxes.length){
+      if(text===stableText)stableFrames++;else{stableText=text;stableFrames=1;}
+      if(still||stableFrames>=1){
+        report(text.includes(' ')?'Hi, these are the numbers '+text+'.':'Hi, this is number '+text+'.');
+        speakDigits(text);
+      }else report('Dashed box found · confirming digit…');
+    }else{
+      stableText='';stableFrames=0;
+      report(boxes.some(b=>b.boxRun<2)?'Dashed box found · confirming location…':'Dashed box found · reading interior…');
+    }
+  }catch(err){clearResults();report('Recognition error: '+err.message);}finally{busy=false;}
+}
+
+updateButtons();
+clearResults();
+</script>
+</body>
+</html>
