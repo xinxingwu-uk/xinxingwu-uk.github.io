@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>COS 533 · Cryptography Algorithms</title>
+<style>:root{--green:#07594c;--mint:#e1f4e9;--ink:#142e32;--muted:#4a6265;--stroke:#d6e1dd;--paper:#fff;--bg:#f4f7f5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 "Segoe UI",Arial,sans-serif}
+.wrap{max-width:1090px;width:92%;margin:auto}
+header{background:white;border-bottom:1px solid var(--stroke)}
+.top,.brand,#nav,.panelhead,.links,.fileBtns,footer,.intro,.load,.check{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{min-height:78px}
+.brand{font-weight:750;letter-spacing:.03em;font-size:17px;line-height:1.22}
+small,.brand small{display:block;font-size:13px;line-height:1.45;color:var(--muted);letter-spacing:0;font-weight:400}
+#nav{gap:6px}
+button,select,input,textarea{font:inherit;color:var(--ink);background:white;border:1px solid #b9ccc7;border-radius:8px;max-width:100%;padding:9px 11px;min-height:40px}
+select,button,summary{cursor:pointer}
+button{font-size:14px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;line-height:1.25;color:var(--green)}
+#chooser{font-size:14px;font-weight:600;width:310px}
+button.step{font-size:24px;line-height:1;width:40px;height:40px;padding:0}
+button:hover:not(:disabled){background:#e8f4ee}
+button:disabled{cursor:default;opacity:.55}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover:not(:disabled){background:#093e38}
+button.text{background:none;border:none;padding:0;min-height:24px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#91b5a9;border-radius:3px}
+:focus-visible{outline:3px solid #c18013;outline-offset:2px}
+.intro{padding:31px 0 26px;gap:16px}
+#eyebrow,.kicker{font-size:12px;font-weight:700;letter-spacing:.095em;color:var(--green);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.7vw,43px);letter-spacing:-.042em;line-height:1.12;margin:8px 0 9px}
+h2{font-size:18px;line-height:1.32;letter-spacing:-.022em}h3{font-size:15px}
+p{color:var(--muted)}
+#brief{font-size:16px;max-width:690px}
+.figure{flex:0 0 238px;width:238px;display:grid;place-items:center}
+.figure svg{width:100%;display:block}
+.load,.panel{border:1px solid var(--stroke);background:white;border-radius:15px;padding:22px}
+.load{margin-bottom:18px;gap:24px;align-items:stretch}
+.modelInstructions{flex:1}
+#task{margin:6px 0 8px;max-width:680px}
+.links{justify-content:flex-start;gap:18px;flex-wrap:wrap}
+#drop{width:32%;min-width:276px;text-align:center;border:1px dashed #7aad9d;background:#f2fbf6;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px}
+#drop.drag{outline:3px solid #1f8569;background:var(--mint)}
+#drop small{margin-top:8px;overflow-wrap:anywhere;max-width:100%}
+.fileBtns{justify-content:center;flex-wrap:wrap;gap:7px}
+.board{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:stretch}
+.panel{min-width:0;display:flex;flex-direction:column}
+.panelhead{margin-bottom:12px;flex-wrap:wrap}
+label{display:block;min-width:0;font-size:13px;font-weight:600}
+input,select,textarea{display:block;width:100%;font-size:15px;font-weight:400}
+label input,label select,textarea{margin-top:4px}
+input[type=text]{font:16px/1.4 var(--mono)}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px;margin:12px 0}
+.wide,#fields label:only-child{grid-column:1/-1}
+#test{display:flex;flex-direction:column;flex:1}
+#helper{color:var(--muted);font-size:13px;margin:0 0 14px}
+#run{margin-top:auto;width:100%}
+#state,#score{color:var(--muted);font-size:12px;font-weight:600}
+#state{background:#edf2f0;padding:4px 10px;border-radius:20px}
+#state.ok,.ok{color:var(--green);background:#def4e9}
+#state.bad,.bad,#error{background:#fff1e9;color:#963b16}
+#error{border:1px solid #f3c2ad;padding:13px 16px;border-radius:9px;word-break:break-word;margin-bottom:17px}
+#results{border-radius:10px;background:#f2f7f5;padding:15px 16px;color:var(--green);font-size:14px;min-height:94px}
+#results .big{font:700 23px/1.3 var(--mono);letter-spacing:.015em;white-space:pre-wrap;margin-top:8px;overflow-wrap:anywhere}
+#results p{margin-top:6px;font-size:13px}
+.metric,.check{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.metric+.metric{margin-top:6px}
+.metric strong{font:700 17px var(--mono);overflow-wrap:anywhere;max-width:60%;text-align:right}
+#checks{margin-top:18px}
+#checks .panelhead{margin-bottom:7px}
+.check{border-top:1px solid #e3ebe8;padding:8px 0;line-height:1.3;font-size:14px;color:var(--muted)}
+.check button{color:var(--ink);font-size:14px;font-weight:500;min-height:20px;text-decoration:none;text-align:left}
+.check button:hover{text-decoration:underline}
+.badge{font-size:12px;padding:3px 8px;font-weight:600;border-radius:6px}
+.mismatch{font-size:13px;padding-bottom:9px;color:#8c3e1b;overflow-wrap:anywhere}
+.note{margin-top:18px}
+.note .panelhead{margin-bottom:6px}
+textarea{resize:vertical;min-height:86px;margin:12px 0}
+.help{padding:14px 5px;color:var(--muted);font-size:14px}
+summary{font-weight:650;color:var(--green)}
+details li+li{margin-top:7px}
+#key{margin:4px 0 14px}
+#key p{margin-top:5px}
+footer.wrap{padding:18px 0 28px;border-top:1px solid var(--stroke);color:var(--muted);font-size:13px;flex-wrap:wrap}
+dialog{border:0;padding:22px;border-radius:14px;width:min(860px,95vw);color:inherit}
+dialog::backdrop{background:#051f27aa}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#112f34;color:#e7f8ec;padding:16px;border-radius:8px;font:14px/1.6 var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media(max-width:790px){.figure{flex-basis:164px}.load{flex-direction:column;gap:12px}#drop{width:100%;min-width:0}.board{grid-template-columns:1fr}.wrap{width:94%}.intro{padding:22px 0}.panel,.load{padding:17px}.top{padding:12px 0;flex-wrap:wrap}}
+@media(max-width:620px){.figure{display:none}#nav{width:100%}#chooser{min-width:0;flex:1}.wrap{width:92%}#eyebrow{font-size:11px}.brand small{display:inline-block;margin-left:10px}.brand svg{width:28px;height:28px}.note .panelhead{gap:6px}.links{gap:12px}.fileBtns{gap:5px}#fields{gap:10px}.panelhead #report{padding:7px 10px}.intro{padding:19px 0}.load{margin-bottom:13px}.board{gap:13px}footer.wrap{gap:4px}}
+.flip{margin-top:8px}.help p{margin:9px 0}
+@media(min-width:791px) and (max-height:850px){.top{min-height:62px}.intro{padding:19px 0}.figure{flex-basis:190px}.load,.panel{padding:17px}.panelhead{margin-bottom:9px}.load{margin-bottom:14px}h1{font-size:35px}#checks{margin-top:12px}.check{padding:5px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#074d43"/><g fill="none" stroke-width="3" stroke-linecap="round"><path stroke="#f7bc4d" d="M19 10h-3a10 10 0 0 0 0 20h3"/><path stroke="#d1f5e3" d="M21 10h3a10 10 0 0 1 0 20h-3M15 20h10"/></g></svg><div>COS 533<small>Cryptography Algorithms</small></div></div>
+  <div id="nav"><button class="step" id="prev" aria-label="Previous lab">‹</button><select id="chooser" aria-label="Choose a lab"></select><button class="step" id="next" aria-label="Next lab">›</button></div>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><div id="eyebrow"></div><h1 id="title"></h1><p id="brief"></p></div>
+    <div class="figure" id="figure" aria-hidden="true"></div>
+  </section>
+  <section class="load">
+    <div class="modelInstructions">
+      <h2 id="sourceTitle">Your model</h2><p id="task"></p>
+      <div class="links"><button class="text" id="starter">↓ Starter .js</button><button class="text" id="solution" hidden>↓ Solution .js</button><button class="text" id="view">View starter</button></div>
+    </div>
+    <div id="drop">
+      <input type="file" id="upload" accept=".js,.mjs" hidden>
+      <div class="fileBtns"><button id="choose" class="primary"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V2m-5 5 5-5 5 5M3 12v5h14v-5"/></svg>Upload model</button><button id="demo" hidden>Run solution</button></div>
+      <small id="filename">Drop a completed .js file here to run it.</small>
+    </div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <div class="board">
+    <section class="panel form">
+      <div class="panelhead"><h2>Test input</h2><button class="text" id="reset">Reset</button></div>
+      <label class="preset">Example<select id="example"></select></label>
+      <form id="test">
+        <div id="fields"></div>
+        <div id="helper"></div>
+        <button class="primary" id="run" type="submit" disabled><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path fill="currentColor" d="M3 1v13l11-6.5z"/></svg>Run model</button>
+      </form>
+    </section>
+    <section class="panel out">
+      <div class="panelhead"><h2>Model output</h2><span id="state" role="status">Waiting for file</span></div>
+      <div id="results" aria-live="polite"></div>
+      <div id="checks"><div class="panelhead"><h3>Example checks</h3><span id="score"></span></div><div id="list"></div></div>
+    </section>
+  </div>
+  <section class="panel note">
+    <div class="panelhead"><h2>Explain your result</h2><button id="report" disabled>↓ Save report</button></div>
+    <p id="question"></p>
+    <label><span class="sr">Your explanation</span><textarea id="response" rows="3" placeholder="Write your explanation here. Include any required AI disclosure."></textarea></label>
+    <details id="key" hidden><summary>Instructor discussion notes</summary><p id="answer"></p></details>
+    <small>Submit the completed .js file and saved report together in Canvas. Save your work before closing this page.</small>
+  </section>
+  <details class="help" id="compare" hidden><summary>In class · How do the other ciphers work?</summary>
+    <p>Try the same letter twice. A Caesar shift of 3 sends AA to DD. A Vigenère key of BD applies shifts 1 and 3, so AA becomes BD. For longer clues the keyword repeats.</p>
+    <p>For a four-bit example, combine message <code>1010</code> and pad <code>0110</code> using XOR. The result is <code>1100</code>. XOR with the same pad again to recover <code>1010</code>. In a one-time pad, each message uses a fresh, uniformly random secret pad of the same length.</p>
+  </details>
+  <details class="help"><summary>How to use the lab</summary><ol><li>Download the starter, open it in a plain text editor and replace each <code>todo(…)</code> call. Keep the first line and the <code>solve(input)</code> function.</li><li>Save as a .js file. Select <b>Upload model</b> or drop the file onto the upload area. Use only your own code or trusted course files. Your browser runs the current input and the examples locally.</li><li>Change an input and select <b>Run model</b>. Compare the output with the example checks. Upload again after editing your file.</li><li>Explain the result and save the report. The report includes your latest input, output and example checks. Canvas submission is a separate step.</li></ol><p>Open the downloaded HTML file in a current desktop browser. For Labs 4–6 use a browser with Web Crypto enabled. All examples use fictional data. Keep passwords, personal data and actual keys out of this exercise.</p></details>
+</main>
+<footer class="wrap"><span>Kentucky State University</span><span>Spring 2027 &nbsp; / &nbsp; <span id="edition"></span></span></footer>
+<dialog id="codeDialog"><div class="panelhead"><h2 id="codeTitle">Starter file</h2><button id="close">Close</button></div><pre id="code"></pre></dialog>
+<script>const INSTRUCTOR = false, START_LAB = 9;
+const LABS = [
+  {
+    "id": 9,
+    "code": "09",
+    "week": 11,
+    "topic": "Machine Learning and Timing Data",
+    "title": "Which pickup line?",
+    "brief": "Two campus cafés report simulated wait times. Test how often a nearest-center rule can identify the café as the waits begin to overlap.",
+    "practice": "Plot two groups of synthetic wait times and compare the decisions of a frozen nearest-center classifier.",
+    "assignment": "Measure accuracy, errors and ties at two noise radii. Repeat with equal centers.",
+    "task": "Use the absolute distance to each center. Each café contributes five waits at offsets −r, −r/2, 0, r/2 and r. Assign ties to A and count every tie.",
+    "question": "When the centers are identical, why does the rule get half the orders right even though it always picks A?",
+    "fields": [
+      [
+        "a",
+        "Café A center (min)",
+        "number",
+        6,
+        30
+      ],
+      [
+        "b",
+        "Café B center (min)",
+        "number",
+        6,
+        30
+      ],
+      [
+        "r",
+        "Noise radius (min)",
+        "number",
+        0,
+        6
+      ]
+    ],
+    "examples": [
+      [
+        "Quiet day",
+        {
+          "a": 8,
+          "b": 12,
+          "r": 1
+        },
+        {
+          "accuracy": 100,
+          "errors": 0,
+          "ties": 0
+        }
+      ],
+      [
+        "Lunch rush",
+        {
+          "a": 8,
+          "b": 12,
+          "r": 4
+        },
+        {
+          "accuracy": 70,
+          "errors": 3,
+          "ties": 2
+        }
+      ],
+      [
+        "Equal centers",
+        {
+          "a": 10,
+          "b": 10,
+          "r": 2
+        },
+        {
+          "accuracy": 50,
+          "errors": 5,
+          "ties": 10
+        }
+      ]
+    ],
+    "metrics": {
+      "accuracy": "Accuracy (%)",
+      "errors": "Wrong café",
+      "ties": "Distance ties"
+    },
+    "model": "// COS533 Lab 09 | Which pickup line?\n// Use the absolute distance to each center. Each café contributes five waits at offsets −r, −r/2, 0, r/2 and r. Assign ties to A and count every tie.\n// Keep solve(input) and the output field names. Use only the supplied classroom data.\n// Replace each todo(...) call with your expression. Save the file and upload it.\n// Output fields: accuracy, errors, ties.\n\nfunction solve({a,b,r}) {\n  let errors=0,ties=0;\n  for (const [actual,center] of [[\"A\",a],[\"B\",b]]) {\n    for (const offset of [-r,-r/2,0,r/2,r]) {\n      const wait=center+offset;\n      const da=Math.abs(wait-a), db=todo(\"Find the absolute distance from wait to b.\");\n      if (da===db) ties++;\n      const guess=todo(\"Choose A on a tie or when A is closer.\");\n      if (guess!==actual) errors++;\n    }\n  }\n  return {accuracy:100-errors*10,errors,ties};\n}\n\nfunction todo(hint) {\n  throw new Error(\"Finish this step in your starter file. \" + hint);\n}\n",
+    "n": 2
+  }
+];</script>
+<script>'use strict';
+const $ = id => document.getElementById(id);
+const labOf = s => LABS.find(l=>l.id===Number(s));
+const text = (id,value)=>{$(id).textContent=value};
+const node = (tag,content,cls='')=>{
+  const el=document.createElement(tag); el.className=cls; el.textContent=content; return el;
+};
+const fileName = (l,kind)=>'Lab'+l.code+'-'+kind+'.js';
+const fields = {text:'Use fictional text only.',pair:'Enter exactly two letters.',pattern:'Enter four letters or question marks.',scans:'Use +A,-B,+B with a sign before each ticket ID.'};
+const hints = [
+  'Use public clues only. A shift of 3 sends A to D and Z to C.',
+  'Read each slash as the start of a new row. The letters form a column.',
+  'A click moves forward by the selected number of positions. Start at zero.',
+  'Temporary keys stay inside this run. The output shows only agreement and length.',
+  'Each space counts, including the one at the end of the third example.',
+  'Each test starts with a fresh voucher history. Both scans present the same meal.',
+  'Only simulated worksheet lengths are used. See the starter for the eight values.',
+  'Use ? for one unclear letter. Ties keep the displayed order.',
+  'Five orders per café. Equal distances count as a prediction for café A.',
+  'Scores are 10, 30, 45, 55, 75 and 95. The incidents are 45, 75 and 95.',
+  'A plus means valid and a minus means invalid. The output uses A for admit and R for reject.',
+  'The label is the remainder after dividing three times the badge number by 15.',
+  'Fictional votes and fixed masks illustrate the arithmetic. This demo provides no actual privacy.'
+];
+const drafts=new Map();
+let lab,source='',loaded='',worker,workerUrl,timer,revision=0,latest=null,tests=[],readToken=0;
+const notes=new Map();
+const models=new Map();
+const cards=[['A B C','D E F','+3'],['HI','HE','× H'],['7 × ?','1','26'],['A','B','⇄'],['320','302','≠'],['ID 17','ID 17','×2'],['A','B','10'],['POS?','POST','✓'],['8 min','12 min','±'],['40','70','≥'],['−A','+A','?'],['0','5','×3'],['A + B','+ C','Σ']];
+function draw(){
+  const [a,b,op]=cards[lab.id-1];
+  const card=(x,y,angle,fill,ink,word,num)=>`<g transform="translate(${x} ${y}) rotate(${angle} 61 32)">
+    <path fill="${fill}" d="M7 0H115Q122 0 122 7V26a6 6 0 0 0 0 12V57Q122 64 115 64H7Q0 64 0 57V38a6 6 0 0 0 0-12V7Q0 0 7 0"/>
+    <path d="M94 4v56" stroke="${ink}" stroke-opacity=".6" stroke-dasharray="3,4"/>
+    <g fill="${ink}" font-family="monospace" font-weight="bold"><text x="47" y="39" font-size="21" text-anchor="middle">${word}</text>
+    <text x="106" y="32" text-anchor="middle" font-size="11" transform="rotate(90 106 32)">${num}</text></g></g>`;
+  $('figure').innerHTML=`<svg viewBox="0 0 246 125">
+    <path fill="none" d="M22 74q-3 42 49 25t50-78q86-34 103 37" stroke="#78a994" stroke-width="2" stroke-dasharray="4 5"/>
+    ${card(12,14,-10,'#badfcd','#174b44',a,'01')}${card(118,46,9,'#07594c','#fff',b,'02')}
+    <circle cx="111" cy="62" r="19" fill="#ffcc62" stroke="#f4f7f5" stroke-width="3"/>
+    <text x="111" y="67" text-anchor="middle" fill="#193b38" font-family="monospace" font-size="14" font-weight="bold">${op}</text>
+    <path stroke="#be8319" stroke-width="2.5" d="M184 6v18m-9-9h18M69 104v14m-7-7h14"/></svg>`;
+}
+function download(name,contents,type='text/plain') {
+  const url=URL.createObjectURL(new Blob([contents],{type:type+';charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function showError(msg=''){text('error',msg); $('error').hidden=!msg;}
+function status(msg,cls=''){text('state',msg); $('state').className=cls;}
+function stop(){
+  revision++;
+  if(worker) worker.terminate();
+  if(workerUrl) URL.revokeObjectURL(workerUrl);
+  worker=workerUrl=null;
+  clearTimeout(timer);
+  $('run').disabled=!source;
+}
+function invalidate(){
+  stop(); showError(); latest=null; $('report').disabled=true;
+  status(source?'Ready to run':'Waiting for file');
+  const data=lab.examples[$('example').value];
+  $('results').replaceChildren();
+  if(lab.id===1 && data && $('example').value==='0'){
+    $('results').append(node('div','Hidden pickup location','kicker'),node('div','•••• •• •••• 3!','big'),node('p','Run your model to reveal the clue.'));
+  } else if(data) {
+    $('results').append(node('div','Expected for this example','kicker'));
+    renderOutput(data[2]);
+  } else $('results').append(node('b','Custom input'),node('p',source?'Run the model to see the result.':'Upload your completed model to try this input.'));
+}
+function outputValue(value){return value===null?'None':value===true?'Yes':value===false?'No':Array.isArray(value)?value.join(', '):String(value)}
+function renderOutput(out){
+  for(const [k,label] of Object.entries(lab.metrics)){
+    if(lab.id===1) $('results').append(node('div',outputValue(out[k]),'big'));
+    else {
+      const row=node('div','','metric'); row.append(node('span',label),node('strong',outputValue(out[k])));$('results').append(row);
+    }
+  }
+}
+function showChecks(){
+  const count=tests.filter(t=>t.pass).length;
+  text('score',tests.length?count+' of '+tests.length+' passed':lab.examples.length+' examples');
+  $('list').replaceChildren();
+  lab.examples.forEach(([name],i)=>{
+    const t=tests[i],row=node('div','','check'),btn=node('button',name,'text');
+    btn.type='button';btn.onclick=()=>setPreset(i);
+    row.append(btn,node('span',t?(t.pass?'✓ Passed':'Review'):'Try →','badge '+(t?(t.pass?'ok':'bad'):'')));
+    $('list').append(row);
+    if(t && !t.pass) $('list').append(node('div',t.detail,'mismatch'));
+  });
+}
+function setPreset(index,rerun=true){
+  if(index==='custom'){invalidate();return}
+  const ex=lab.examples[Number(index)]; $('example').value=String(index);
+  for(const [key] of lab.fields) $('in_'+key).value=ex[1][key];
+  invalidate();
+  if(source && rerun) run();
+}
+function showLab(id){
+  if(lab) {
+    notes.set(lab.id,$('response').value);
+    drafts.set(lab.id,{example:$('example').value,values:lab.fields.map(([key])=>$('in_'+key).value)});
+  }
+  readToken++;stop();
+  lab=labOf(id)||LABS[0]; tests=[]; source='';loaded='';
+  const index=LABS.indexOf(lab);
+  $('chooser').value=String(lab.id); $('prev').disabled=index===0; $('next').disabled=index===LABS.length-1;
+  text('eyebrow','Week '+String(lab.week).padStart(2,'0')+'  /  '+lab.topic);
+  text('title',lab.title);text('brief',lab.brief);text('task',lab.task);
+  text('sourceTitle','Lab '+lab.code+'  ·  '+(lab.n===1?'One line to complete':lab.n+' steps to complete'));
+  $('compare').hidden=lab.id!==1; text('question',lab.question);text('helper',hints[lab.id-1]);
+  text('filename','Drop a completed .js file here to run it.');
+  $('response').value=notes.get(lab.id)||'';
+  $('key').open=false;
+  if(INSTRUCTOR) text('answer',lab.answer);
+  document.title='Lab '+lab.code+' · '+lab.title+' | COS 533';
+  draw();
+  $('example').replaceChildren(...lab.examples.map((ex,i)=>new Option(ex[0],String(i))),new Option('Custom input','custom'));
+  $('fields').replaceChildren();
+  for(const [key,label,type,min,max] of lab.fields){
+    const select=Array.isArray(type);
+    const wrapper=node('label',label);
+    const input=document.createElement(select?'select':'input');
+    input.id='in_'+key; input.name=key;input.required=true;
+    if(select) for(const item of type) input.add(new Option(item,item));
+    else if(type==='number'){
+      input.type='number';input.min=min;input.max=max;input.step='1';input.title='Whole number from '+min+' to '+max;
+    } else {
+      input.type='text';input.maxLength=140; input.title=fields[type]; input.autocomplete='off'; input.spellcheck=false;
+      if(type==='pair')input.pattern='[A-Za-z]{2}';
+      if(type==='pattern')input.pattern='[A-Za-z?]{4}';
+      wrapper.classList.add('wide');
+    }
+    if(lab.fields.length%2===1 && lab.fields.length>1 && !lab.fields.some(f=>['text','pattern','scans','pair'].includes(f[2])) && key===lab.fields[0][0]) wrapper.classList.add('wide');
+    input.oninput=()=>{input.setCustomValidity('');$('example').value='custom';invalidate()};
+    wrapper.append(input);$('fields').append(wrapper);
+  }
+  setPreset(0,false);showChecks();
+  const draft=drafts.get(lab.id);
+  if(draft) {
+    $('example').value=draft.example;
+    lab.fields.forEach(([key],i)=>{$('in_'+key).value=draft.values[i]});
+    invalidate();
+  }
+  const existing=models.get(lab.id);
+  if(existing) setSource(existing.source,existing.loaded);
+  else if(INSTRUCTOR) useSolution();
+}
+function setSource(src,name){
+  stop();source=src;loaded=name;tests=[];models.set(lab.id,{source,loaded});
+  text('filename',name); $('run').disabled=false; showChecks();invalidate();run();
+}
+function useSolution(){readToken++;setSource(lab.solution,fileName(lab,'solution'))}
+async function loadFile(file){
+  if(!file)return;
+  const token=++readToken;
+  models.delete(lab.id);source='';loaded='';tests=[];invalidate();showChecks();
+  text('filename','Choose a completed .js model.');
+  try {
+    if(!/\.m?js$/i.test(file.name))throw Error('Select a JavaScript model ending in .js. Extract ZIP files first.');
+    if(file.size>128*1024 || file.size===0)throw Error('Choose a nonempty .js model up to 128 KB.');
+    const src=await file.text(); if(token!==readToken)return;
+    const marker=src.match(/^\s*\/\/\s*COS533 Lab (\d+)\b/i);
+    if(marker && Number(marker[1])!==lab.id){
+      if(!labOf(marker[1]))throw Error('This model belongs to Lab '+marker[1]+'. Open its matching interface.');
+      showLab(Number(marker[1]));
+    }
+    setSource(src,file.name);
+  }catch(e){if(token===readToken) showError(e.message)}
+}
+function collect(){
+  const input={};
+  for(const [key,label,type] of lab.fields){
+    const el=$('in_'+key);
+    let value=el.value;
+    if(type==='number')value=Number(value);
+    if(type==='pair'||type==='pattern')value=value.toUpperCase();
+    if(type==='scans'){
+      value=value.toUpperCase().replace(/\s/g,'');
+      if(!/^[+-][A-Z0-9]+(,[+-][A-Z0-9]+)*$/.test(value)){
+        el.setCustomValidity(fields.scans);el.reportValidity();return null;
+      }
+    }
+    input[key]=value;
+  }
+  return input;
+}
+// Only pass inputs to a short-lived worker. The page never evaluates a model in the DOM.
+const workerTail=`
+self.onmessage=async function(event){
+  try{
+    if(typeof solve!=="function")throw Error("Define function solve(input) in your .js file.");
+    const results=[];
+    for(const item of event.data){
+      const out=await solve(item);
+      if(!out || typeof out!=="object" || Array.isArray(out))
+        throw Error("Return the result object shown in your starter.");
+      const json=JSON.stringify(out);
+      if(json.length>8000)throw Error("The result is too long. Return only the requested fields.");
+      results.push(JSON.parse(json));
+    }
+    self.postMessage({results});
+  }catch(e){self.postMessage({problem:String(e.message || e).slice(0,400)});}
+};`;
+function failed(msg){
+  stop();latest=null;$('report').disabled=true;status('Check the model','bad');
+  showError(msg);$('results').replaceChildren(node('b','Run stopped'),node('p','Check your file and upload the saved version again.'));
+  tests=[];showChecks();
+}
+function validateOutput(out){
+  if(!out || typeof out!=='object' || Array.isArray(out)) throw Error('Return the result object described in the starter.');
+  for(const key of Object.keys(lab.metrics)){
+    if(!Object.hasOwn(out,key))throw Error('The result is missing the “'+key+'” field.');
+    const v=out[key];
+    if(v!==null && !['number','string','boolean'].includes(typeof v) && !(Array.isArray(v)&&v.every(Number.isFinite))) throw Error('Unexpected value in “'+key+'”. Check the starter.');
+  }
+}
+function run(){
+  if(!source || !$('test').reportValidity())return;
+  const data=collect();if(data===null)return;
+  invalidate();const current=revision;
+  if([4,5,6].includes(lab.id)&&!globalThis.crypto?.subtle)return failed('Web Crypto is unavailable here. Open the downloaded HTML file directly in a current Chrome or Edge browser.');
+  status('Running…');$('run').disabled=true; $('results').replaceChildren(node('p','Running your input and checking the examples…'));
+  try{
+    const blob=new Blob(['"use strict";\n',source,'\n',workerTail],{type:'text/javascript'});
+    workerUrl=URL.createObjectURL(blob); worker=new Worker(workerUrl);
+    timer=setTimeout(()=>{if(current===revision)failed('The run exceeded 12 seconds. Check for a loop that does not finish.');},12000);
+    worker.onerror=e=>{
+      e.preventDefault();
+      if(current===revision)failed(((e.lineno && e.lineno<=source.split('\n').length+1)?'Near line '+Math.max(1,e.lineno-1)+'. ':'')+(e.message||'Could not load the file. Check the JavaScript syntax.'));
+    };
+    worker.onmessage=e=>{
+      if(current!==revision)return;
+      try{
+        const {problem,results}=e.data||{};
+        if(problem) throw Error(String(problem).slice(0,400));
+        if(!Array.isArray(results)||results.length!==1+lab.examples.length)throw Error('The model did not return every result.');
+        results.forEach(validateOutput);stop();
+        const [output,...remaining]=results;
+        tests=lab.examples.map(([name,input,expected],i)=>{
+          const actual=remaining[i];
+          const detail=Object.keys(expected).filter(k=>JSON.stringify(actual[k])!==JSON.stringify(expected[k]))
+            .map(k=>lab.metrics[k]+' expected '+outputValue(expected[k])+', got '+outputValue(actual[k])+'.').join(' ');
+          return {name,input,expected,actual,pass:!detail,detail};
+        });
+        latest={input:data,output,tests};$('report').disabled=false;
+        const ok=tests.every(t=>t.pass);
+        status(ok?'Examples passed':'Review checks',ok?'ok':'bad');
+        $('results').replaceChildren();renderOutput(output);
+        if(lab.id===1 && typeof output.message==='string' && output.message.length>0 && output.message.length<=140){
+          const reverse=node('button',data.mode==='Encode'?'Decode this result →':'Encode this result →','text flip');
+          reverse.type='button';reverse.onclick=()=>{
+            $('in_text').value=output.message; $('in_mode').value=data.mode==='Encode'?'Decode':'Encode';
+            $('example').value='custom';run();
+          };
+          $('results').append(reverse);
+        }
+        if($('example').value==='custom')$('results').append(node('p','Custom result. The checks below use the fixed examples.'));
+        showChecks();
+      }catch(err){failed(err.message||String(err))}
+    };
+    worker.postMessage([data,...lab.examples.map(ex=>ex[1])]);
+  }catch(err){failed('Cannot start a worker. Open the downloaded file in a desktop browser. '+err.message)}
+}
+function report(){
+  if(!latest)return;
+  const lines=['COS 533 | Lab '+lab.code+' | '+lab.title,'Model file  '+loaded,'','My latest run',
+    'Input  '+JSON.stringify(latest.input),'Output  '+JSON.stringify(latest.output),'','Example checks'];
+  for(const t of latest.tests)lines.push((t.pass?'PASS  ':'REVIEW  ')+t.name,'Input  '+JSON.stringify(t.input),
+    'Expected  '+JSON.stringify(t.expected),'Received  '+JSON.stringify(t.actual),'');
+  lines.push(lab.question,$('response').value.trim()||'[Add your explanation and any required AI disclosure.]','');
+  download('Lab'+lab.code+'-report.txt',lines.join('\r\n'));
+}
+$('chooser').replaceChildren(...LABS.map(l=>new Option('Lab '+l.code+' · '+l.title,String(l.id))));
+$('chooser').onchange=()=>showLab($('chooser').value);
+$('nav').hidden=LABS.length===1;
+$('prev').onclick=()=>showLab(lab.id-1);
+$('next').onclick=()=>showLab(lab.id+1);
+$('example').onchange=()=>setPreset($('example').value);
+$('reset').onclick=()=>setPreset(0);
+$('test').onsubmit=e=>{e.preventDefault();run()};
+$('choose').onclick=()=>$('upload').click();
+$('upload').onchange=e=>{const file=e.target.files[0];e.target.value='';loadFile(file)};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
+$('drop').ondragleave=()=>$('drop').classList.remove('drag');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');loadFile(e.dataTransfer.files[0])};
+$('starter').onclick=()=>download(fileName(lab,'starter'),lab.model,'text/javascript');
+$('view').onclick=()=>{text('codeTitle',fileName(lab,'starter'));text('code',lab.model);$('codeDialog').showModal()};
+$('close').onclick=()=>$('codeDialog').close();
+$('report').onclick=report;
+text('edition',INSTRUCTOR?'Instructor copy':'Student labs');
+if(INSTRUCTOR){
+  for(const id of ['solution','demo','key'])$(id).hidden=false;
+  $('solution').onclick=()=>download(fileName(lab,'solution'),lab.solution,'text/javascript');
+  $('demo').onclick=useSolution;
+}
+addEventListener('pagehide',stop);
+showLab(location.hash.replace('#lab','')||START_LAB);
+</script>
+</body></html>

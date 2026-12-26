@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Rock, Paper, Scissors</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+
+    .game {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px #00000015;
+    }
+
+    button {
+      font-size: 20px;
+      padding: 15px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .score {
+      font-size: 20px;
+      background: #eef2ff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    #result {
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .reset {
+      background: #64748b;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="game">
+
+    <h1>Rock, Paper, Scissors</h1>
+
+    <p>Choose your move!</p>
+
+    <button onclick="play('Rock')">
+      ✊ Rock
+    </button>
+
+    <button onclick="play('Paper')">
+      ✋ Paper
+    </button>
+
+    <button onclick="play('Scissors')">
+      ✌️ Scissors
+    </button>
+
+    <h2 id="playerMove">Player: ?</h2>
+    <h2 id="computerMove">Computer: ?</h2>
+
+    <p id="result">Let's play!</p>
+
+    <div class="score">
+      Player: <span id="playerScore">0</span>
+      |
+      Computer: <span id="computerScore">0</span>
+      |
+      Ties: <span id="tieScore">0</span>
+    </div>
+
+    <br>
+
+    <button class="reset" onclick="resetGame()">
+      Reset Game
+    </button>
+
+  </div>
+
+  <script>
+
+    let playerScore = 0;
+    let computerScore = 0;
+    let tieScore = 0;
+
+    const moves = ["Rock", "Paper", "Scissors"];
+
+    function play(player) {
+
+      // Generate a random computer move
+      let randomIndex = Math.floor(Math.random() * 3);
+      let computer = moves[randomIndex];
+
+      let result = "";
+
+      // Compare the two moves
+      if (player === computer) {
+
+        result = "It's a tie!";
+        tieScore++;
+
+      } else if (
+        (player === "Rock" && computer === "Scissors") ||
+        (player === "Paper" && computer === "Rock") ||
+        (player === "Scissors" && computer === "Paper")
+      ) {
+
+        result = "You win!";
+        playerScore++;
+
+      } else {
+
+        result = "Computer wins!";
+        computerScore++;
+
+      }
+
+      // Display the moves and result
+      document.getElementById("playerMove").textContent =
+        "Player: " + player;
+
+      document.getElementById("computerMove").textContent =
+        "Computer: " + computer;
+
+      document.getElementById("result").textContent = result;
+
+      updateScore();
+    }
+
+    function updateScore() {
+
+      document.getElementById("playerScore").textContent =
+        playerScore;
+
+      document.getElementById("computerScore").textContent =
+        computerScore;
+
+      document.getElementById("tieScore").textContent =
+        tieScore;
+    }
+
+    function resetGame() {
+
+      playerScore = 0;
+      computerScore = 0;
+      tieScore = 0;
+
+      updateScore();
+
+      document.getElementById("playerMove").textContent =
+        "Player: ?";
+
+      document.getElementById("computerMove").textContent =
+        "Computer: ?";
+
+      document.getElementById("result").textContent =
+        "Let's play!";
+    }
+
+  </script>
+
+</body>
+</html>

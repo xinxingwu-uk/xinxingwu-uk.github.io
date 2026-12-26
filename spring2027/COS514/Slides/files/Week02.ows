@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="COS 514  |  Week 02  |  Data quality" description="Campus Café • Starter workflow. Configure the widgets and extend the canvas using the weekly lab guide.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="raw_lines.tab" position="(110, 160)" />
+		<node id="1" name="Column Statistics" qualified_name="Orange.widgets.data.owfeaturestatistics.OWFeatureStatistics" project_name="" version="" title="Column Statistics" position="(320, 80)" />
+		<node id="2" name="Unique" qualified_name="Orange.widgets.data.owunique.OWUnique" project_name="" version="" title="Unique" position="(320, 235)" />
+		<node id="3" name="Select Rows" qualified_name="Orange.widgets.data.owselectrows.OWSelectRows" project_name="" version="" title="Select Rows" position="(510, 235)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="2" sink_node_id="3" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVyAAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwSZGF0YS9yYXdfbGluZXMudGFilIwFdGl0bGWUaAiMBXNoZWV0lGgIjAtmaWxl
+X2Zvcm1hdJROdWKMBnNvdXJjZZRLAIwLX192ZXJzaW9uX1+USwJ1Lg==
+</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Clue Writer</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #eef3fa; color: #26354b; margin: 0; padding: 12px; }
+.game { max-width: 460px; margin: 0 auto; background: white; border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 4px 18px #26354b0b; }
+h1 { font-size: 21px; font-weight: 500; color: #234b83; margin: 0 0 20px; }
+.modes, .actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.modes { margin-bottom: 20px; }
+.modes button { flex: 1; background: #e9eef5; color: #34445b; }
+.modes button.active { background: #2563eb; color: white; }
+.stats { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; }
+.clue { background: #edf4ff; border-radius: 8px; padding: 20px 12px; margin: 16px 0; }
+#clueType { font-size: 13px; color: #64748b; text-transform: uppercase; }
+#clue { margin: 8px 0 0; line-height: 1.5; }
+input { width: 100%; padding: 14px; border: 1px solid #aab8ca; border-radius: 7px; font-size: 16px; }
+button { border: 0; border-radius: 7px; padding: 13px 16px; background: #2563eb; color: white; cursor: pointer; font-size: 14px; }
+button:hover:not(:disabled) { filter: brightness(.94); }
+button:disabled { opacity: .5; cursor: default; }
+.secondary { background: #e9eef5; color: #34445b; }
+.actions { margin-top: 12px; }
+#feedback { min-height: 24px; font-weight: bold; line-height: 1.4; }
+.hint { font-size: 13px; color: #64748b; }
+</style>
+</head>
+<body>
+<main class="game">
+<h1>💡 AI Clue Writer</h1>
+<div class="modes"><button id="human" class="active" aria-pressed="true">Human Clues</button><button id="ai" aria-pressed="false">AI Clues</button></div>
+<div class="stats"><span id="round"></span><span id="score"></span><span id="attempts"></span></div>
+<section class="clue"><div id="clueType"></div><p id="clue"></p></section>
+<form id="guessForm"><input id="guess" aria-label="Your guess" placeholder="Enter your guess..." autocomplete="off"><div class="actions"><button id="submit" type="submit">Submit Guess</button><button id="riddle" type="button" class="secondary">Show Riddle</button><button id="restart" type="button" class="secondary">Restart</button></div></form>
+<p id="feedback" aria-live="polite"></p>
+<p class="hint">Try both clue sets and compare your attempts.</p>
+</main>
+<script>
+// 1. Store the original clues, reviewed AI clues, and bonus riddles.
+const words = [
+    {
+        word: "piano",
+        human: { hard: "I have keys but cannot open doors.", easy: "I am a musical instrument with black and white keys." },
+        ai: { hard: "My voice comes from strings hidden inside me.", easy: "Press my black and white keys to play music." },
+        riddle: "Black and white, I sit all day. Touch my keys and hear me play."
+    },
+    {
+        word: "computer",
+        human: { hard: "I can remember many things, but I cannot think like a human.", easy: "You use me to write programs and browse the Internet." },
+        ai: { hard: "I follow millions of instructions, but I never ask why.", easy: "I am an electronic machine used to run programs." },
+        riddle: "I have memory but no mind, and answers you can often find."
+    },
+    {
+        word: "moon",
+        human: { hard: "I shine at night, but my light is borrowed.", easy: "I am Earth's natural satellite." },
+        ai: { hard: "My face changes, although my shape stays the same.", easy: "I orbit Earth and reflect sunlight." },
+        riddle: "I change my face, both day and night, yet borrow all my silver light."
+    }
+];
+
+// 2. Initialize game state.
+let source = "human", current = 0, score = 0, attempts = 0;
+let solved = false, finished = false;
+const el = id => document.getElementById(id);
+
+function updateStats() {
+    el("round").textContent = `Word: ${Math.min(current + 1, words.length)} / ${words.length}`;
+    el("score").textContent = `Score: ${score}`;
+    el("attempts").textContent = `Attempts: ${attempts}`;
+}
+function feedback(message, color = "#64748b") {
+    el("feedback").textContent = message;
+    el("feedback").style.color = color;
+}
+// 3. Display the hard clue for the selected source.
+function showWord() {
+    solved = false;
+    updateStats();
+    el("clueType").textContent = "Hard Clue";
+    el("clue").textContent = words[current][source].hard;
+    el("guess").value = "";
+    el("guess").disabled = false;
+    el("submit").disabled = false;
+    el("submit").textContent = "Submit Guess";
+    el("riddle").disabled = false;
+    feedback("");
+}
+// 4. Check guesses and provide feedback.
+function checkGuess() {
+    if (finished) return;
+    if (solved) { nextWord(); return; }
+    const guess = el("guess").value.trim().toLowerCase();
+    if (!guess) { feedback("Please enter a guess."); return; }
+    attempts++;
+    if (guess === words[current].word) {
+        score++;
+        solved = true;
+        feedback("Correct! Great job!", "#15803d");
+        el("guess").disabled = true;
+        el("riddle").disabled = true;
+        el("submit").textContent = current === words.length - 1 ? "Finish Game" : "Next Word";
+    } else {
+        el("clueType").textContent = "Easy Clue";
+        el("clue").textContent = words[current][source].easy;
+        feedback("Not quite! Try this easier clue.", "#b45309");
+        el("guess").value = "";
+        el("guess").focus();
+    }
+    updateStats();
+}
+// 5. Advance to the next word or display the final result.
+function nextWord() {
+    current++;
+    if (current < words.length) { showWord(); return; }
+    finished = true;
+    el("clueType").textContent = "Game Complete";
+    el("clue").textContent = `Final score: ${score}/${words.length}. Total attempts: ${attempts}.`;
+    el("submit").disabled = true;
+    feedback("Try the other clue set and compare your results!", "#15803d");
+}
+// 6. Restart and switch between clue sources.
+function restartGame() {
+    current = 0; score = 0; attempts = 0; finished = false;
+    showWord();
+}
+function selectClues(mode) {
+    source = mode;
+    for (const id of ["human", "ai"]) {
+        el(id).classList.toggle("active", id === mode);
+        el(id).setAttribute("aria-pressed", String(id === mode));
+    }
+    restartGame();
+}
+// 7. Optional challenge: show an AI-generated riddle.
+function showRiddle() {
+    if (finished || solved) return;
+    el("clueType").textContent = "Bonus Riddle";
+    el("clue").textContent = words[current].riddle;
+}
+// 8. Connect buttons to game functions.
+el("guessForm").addEventListener("submit", event => { event.preventDefault(); checkGuess(); });
+el("human").addEventListener("click", () => selectClues("human"));
+el("ai").addEventListener("click", () => selectClues("ai"));
+el("restart").addEventListener("click", restartGame);
+el("riddle").addEventListener("click", showRiddle);
+showWord();
+</script>
+</body>
+</html>

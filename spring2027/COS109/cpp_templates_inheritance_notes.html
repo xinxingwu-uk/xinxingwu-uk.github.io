@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++ Notes: Templates, Inheritance, and Access Control</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.6; }
+    main { max-width: 920px; margin: auto; padding: 34px 26px 60px; }
+    h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+    .subtitle { margin-top: 0; font-size: 16px; }
+    h2 { font-size: 22px; margin: 34px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #000; }
+    h3 { font-size: 17px; margin: 17px 0 6px; }
+    p { margin: 9px 0; }
+    ul { margin-top: 5px; padding-left: 25px; }
+    li { margin: 4px 0; }
+    .intro, .note { border: 1px solid #000; padding: 12px 16px; margin: 15px 0; }
+    .note p { margin: 4px 0; }
+    pre { margin: 10px 0 15px; border: 1px solid #000; padding: 16px; background: #fff; color: #000; white-space: pre; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+    pre code { color: #000; }
+    code { font-family: Consolas, 'Courier New', monospace; }
+    .output-label { font-weight: bold; margin-top: 12px; }
+    .output { border-left: 3px solid #000; padding: 4px 14px; margin: 5px 0 13px; white-space: pre-wrap; font-family: Consolas, 'Courier New', monospace; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+    th, td { border: 1px solid #000; padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { font-weight: bold; }
+    nav { margin-top: 18px; }
+    nav a { color: #000; text-decoration: underline; margin-right: 14px; display: inline-block; margin-bottom: 5px; }
+    footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #000; font-size: 14px; }
+    @media print { main { max-width: none; padding: 0; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; overflow: visible; } nav { display: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>C++ Notes: Templates, Inheritance, and Access Control</h1>
+  <div class="intro">
+    <strong>Learning goals:</strong> Understand function templates, virtual functions, method hiding, and the difference between <code>public</code>, <code>protected</code>, and <code>private</code> members.
+    <p><strong>Important:</strong> Each example below is a separate C++ program. Run one example at a time because each has its own <code>main()</code> function.</p>
+  </div>
+  <nav aria-label="Lesson sections">
+    <a href="#templates">1. Templates</a>
+    <a href="#virtual">2. Virtual functions</a>
+    <a href="#hiding">3. Method hiding</a>
+    <a href="#protected">4. Protected</a>
+    <a href="#private">5. Private</a>
+    <a href="#summary">Summary</a>
+  </nav>
+
+  <section id="templates">
+    <h2>1. Function Templates</h2>
+    <p><strong>Definition:</strong> A template lets us write one function that works with different data types, such as <code>int</code> and <code>double</code>.</p>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+template &lt;typename T&gt;
+T add(T a, T b) {
+    return a + b;
+}
+
+int main() {
+    cout &lt;&lt; add&lt;int&gt;(5, 3) &lt;&lt; "\n";
+    cout &lt;&lt; add&lt;double&gt;(2.5, 1.5) &lt;&lt; "\n";
+    cout &lt;&lt; add&lt;double&gt;(2, 1.5) &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+    <p class="output-label">Expected output</p>
+    <div class="output">8
+4
+3.5</div>
+    <ul>
+      <li><code>T</code> is a placeholder for a type.</li>
+      <li><code>add&lt;int&gt;</code> uses integer addition.</li>
+      <li><code>add&lt;double&gt;</code> uses double-precision numbers. In the last call, <code>2</code> is converted to <code>2.0</code>.</li>
+    </ul>
+  </section>
+
+  <section id="virtual">
+    <h2>2. Virtual Functions and Runtime Polymorphism</h2>
+    <p><strong>Definition:</strong> A <code>virtual</code> function allows a base-class pointer or reference to call the derived class's version of a function.</p>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Animal {
+public:
+    virtual void sound() {
+        cout &lt;&lt; "Animal sound\n";
+    }
+};
+
+class Dog : public Animal {
+public:
+    void sound() override {
+        cout &lt;&lt; "Dog barks\n";
+    }
+};
+
+int main() {
+    Animal* a;  // A pointer to the base class
+    Dog d;      // A Dog object
+    a = &amp;d;     // Point to the Dog object
+    a-&gt;sound(); // Calls Dog::sound() because sound() is virtual
+    return 0;
+}</code></pre>
+    <p class="output-label">Expected output</p>
+    <div class="output">Dog barks</div>
+    <div class="note">
+      <p><strong>Correction to the original comment:</strong> <code>sound()</code> <em>is</em> virtual, so <code>a-&gt;sound()</code> calls the <strong>Dog</strong> version, not the Animal version.</p>
+      <p><code>override</code> tells the compiler that the Dog method is intended to override a virtual base-class method.</p>
+    </div>
+  </section>
+
+  <section id="hiding">
+    <h2>3. Same Method Name in Different Classes (Method Hiding)</h2>
+    <p><strong>Concept:</strong> A derived class can declare a function with the same name as one in its base class. When the function is <strong>not virtual</strong>, the derived class function hides the base-class function in the derived class.</p>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Animal {
+public:
+    void makeSound() {
+        cout &lt;&lt; "The animal makes a sound\n";
+    }
+};
+
+class Pig : public Animal {
+public:
+    void makeSound() {
+        cout &lt;&lt; "The pig says: wee wee\n";
+    }
+};
+
+class Dog : public Animal {
+public:
+    void makeSound() {
+        cout &lt;&lt; "The Dog says: bow wow\n";
+    }
+};
+
+int main() {
+    Animal animal;
+    animal.makeSound();
+
+    Pig pig;
+    pig.makeSound();
+
+    Dog dog;
+    dog.makeSound();
+    return 0;
+}</code></pre>
+    <p class="output-label">Expected output</p>
+    <div class="output">The animal makes a sound
+The pig says: wee wee
+The Dog says: bow wow</div>
+    <div class="note">
+      <p><strong>Key distinction:</strong> This code calls methods on separate objects (<code>animal</code>, <code>pig</code>, <code>dog</code>). Because <code>makeSound()</code> is <strong>not virtual</strong>, this does not demonstrate runtime polymorphism through a base-class pointer.</p>
+      <p>To demonstrate runtime polymorphism, make <code>Animal::makeSound()</code> <code>virtual</code>, add <code>override</code> in the child classes, and call through an <code>Animal*</code> or <code>Animal&amp;</code>.</p>
+    </div>
+  </section>
+
+  <section id="protected">
+    <h2>4. Protected Members: Child Classes Can Access Them</h2>
+    <p><strong>Definition:</strong> A <code>protected</code> member can be used inside its class and derived classes, but it cannot be accessed directly from ordinary code in <code>main()</code>.</p>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Marie {
+protected:
+    int money = 10000;
+};
+
+class Marcus : public Marie {
+public:
+    void showMoney() {
+        cout &lt;&lt; "Marie's Money is " &lt;&lt; money &lt;&lt; endl;
+    }
+};
+
+class Manan : public Marcus {
+    // Inherits the public showMoney() function.
+};
+
+int main() {
+    Manan grandson;
+    grandson.showMoney(); // Allowed: showMoney() is public
+    return 0;
+}</code></pre>
+    <p class="output-label">Expected output</p>
+    <div class="output">Marie's Money is 10000</div>
+    <ul>
+      <li><code>Marcus</code> can access <code>money</code> inside its member function because <code>money</code> is <code>protected</code>.</li>
+      <li><code>Manan</code> inherits the public function <code>showMoney()</code>.</li>
+      <li><code>grandson.money</code> would cause a compilation error: <code>money</code> is not public.</li>
+    </ul>
+  </section>
+
+  <section id="private">
+    <h2>5. Private Members: A Child Class Cannot Access Them Directly</h2>
+    <p><strong>Definition:</strong> A <code>private</code> member can be accessed directly only by its own class (and friends). A derived class cannot directly access it.</p>
+    <h3>Original example: Compilation error</h3>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Marie {
+private:
+    int money = 10000;
+};
+
+class Marcus : public Marie {
+public:
+    void showMoney() {
+        cout &lt;&lt; "Marie's Money is " &lt;&lt; money &lt;&lt; endl;
+        // ERROR: money is private in Marie.
+    }
+};
+
+int main() {
+    Marcus kid;
+    kid.showMoney();
+    return 0;
+}</code></pre>
+    <div class="note"><strong>Why it fails:</strong> <code>Marcus::showMoney()</code> tries to read <code>Marie::money</code>, but <code>money</code> is private. The program will not compile.</div>
+    <h3>Correct version: Provide a public getter</h3>
+    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Marie {
+private:
+    int money = 10000;
+
+public:
+    int getMoney() {
+        return money; // Allowed: inside Marie
+    }
+};
+
+class Marcus : public Marie {
+public:
+    void showMoney() {
+        cout &lt;&lt; "Marie's Money is " &lt;&lt; getMoney() &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Marcus kid;
+    kid.showMoney();
+    return 0;
+}</code></pre>
+    <p class="output-label">Expected output (correct version)</p>
+    <div class="output">Marie's Money is 10000</div>
+    <p><strong>Lesson:</strong> Keep data <code>private</code> when it should be protected from direct access; provide a public method if controlled access is needed.</p>
+  </section>
+
+  <section id="summary">
+    <h2>Quick Summary</h2>
+    <table>
+      <thead><tr><th>Concept</th><th>Simple meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Function template</td><td>One function can work with different types.</td></tr>
+        <tr><td><code>virtual</code></td><td>Allows calls through a base-class pointer/reference to use a derived class's override.</td></tr>
+        <tr><td>Method hiding</td><td>A derived class declares a method with the same name as a base-class method.</td></tr>
+        <tr><td><code>public</code></td><td>Accessible from ordinary code, including <code>main()</code>.</td></tr>
+        <tr><td><code>protected</code></td><td>Accessible inside the class and its derived classes, not directly from <code>main()</code>.</td></tr>
+        <tr><td><code>private</code></td><td>Accessible directly only inside the declaring class (and friends), not directly in a derived class.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Remember:</strong> In the inheritance examples here, inheritance is <code>public</code>, so inherited public functions remain public in the child class.</p>
+  </section>
+  <footer>C++ classroom notes • Each code block is a standalone example.</footer>
+</main>
+</body>
+</html>

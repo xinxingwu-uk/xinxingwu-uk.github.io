@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="COS 514  |  Week 10  |  Late orders" description="Campus Café • Starter workflow. Configure the widgets and extend the canvas using the weekly lab guide.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="train_late.tab" position="(110, 90)" />
+		<node id="1" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="" version="" title="Test and Score" position="(520, 190)" />
+		<node id="2" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="" version="" title="Tree" position="(295, 190)" />
+		<node id="3" name="Tree Viewer" qualified_name="Orange.widgets.visualize.owtreeviewer.OWTreeGraph" project_name="" version="" title="Tree Viewer" position="(520, 405)" />
+		<node id="4" name="Constant" qualified_name="Orange.widgets.model.owconstant.OWConstant" project_name="" version="" title="Constant" position="(295, 315)" />
+		<node id="5" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="" version="" title="Confusion Matrix" position="(755, 190)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="1" source_node_id="2" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="2" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="3" source_node_id="2" sink_node_id="3" source_channel="Model" sink_channel="Tree" enabled="true" source_channel_id="model" sink_channel_id="tree" />
+		<link id="4" source_node_id="4" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="1" sink_node_id="5" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+	</links>
+	<annotations />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVyQAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwTZGF0YS90cmFpbl9sYXRlLnRhYpSMBXRpdGxllGgIjAVzaGVldJRoCIwLZmls
+ZV9mb3JtYXSUTnVijAZzb3VyY2WUSwCMC19fdmVyc2lvbl9flEsCdS4=
+</properties>
+		<properties node_id="1" format="literal">{'__version__': 4, 'cv_stratified': True, 'n_folds': 2, 'resampling': 0}</properties>
+		<properties node_id="2" format="literal">{'__version__': 1, 'limit_depth': True, 'limit_min_leaf': True, 'max_depth': 3, 'min_leaf': 10}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

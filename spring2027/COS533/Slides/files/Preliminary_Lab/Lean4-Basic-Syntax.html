@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lean 4 Basic Syntax and Learning Resources</title><style>
+:root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #202124; background: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; line-height: 1.65; font-size: 16px; }
+main { max-width: 980px; margin: auto; padding: 42px 30px 60px; }
+header { padding-bottom: 22px; border-bottom: 2px solid #dce3e8; }
+h1 { font-size: clamp(30px, 4vw, 42px); margin: 0 0 8px; line-height: 1.2; color: #162c3c; }
+header p { margin: 8px 0; }
+h2 { font-size: 25px; line-height: 1.3; color: #183b56; margin: 0 0 16px; }
+h3 { font-size: 18px; margin: 22px 0 8px; }
+a { color: #145e9b; text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: #093c68; }
+nav { margin: 24px 0; border: 1px solid #dce3e8; padding: 18px 22px; border-radius: 5px; }
+nav h2 { font-size: 19px; margin-bottom: 8px; }
+nav ol { columns: 2; column-gap: 32px; margin: 0; padding-left: 22px; }
+nav li { padding: 3px 0; break-inside: avoid; }
+section { padding: 26px 0 24px; border-bottom: 1px solid #dce3e8; scroll-margin-top: 16px; }
+p { margin: 10px 0; }
+code { font-family: Consolas, "Liberation Mono", monospace; font-size: .92em; color: #25445b; background: #f6f8fa; padding: 2px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { margin: 12px 0 18px; padding: 16px 20px; background: #f7f8fa; border: 1px solid #dfe4e8; border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+pre code { padding: 0; color: #202124; background: none; white-space: pre; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
+th, td { border: 1px solid #dfe4e8; padding: 10px 12px; vertical-align: top; }
+th { background: #f2f5f7; color: #203649; }
+aside { border-left: 3px solid #4b7899; padding: 10px 14px; margin: 15px 0; background: #f7fafc; }
+footer { color: #50565b; margin-top: 22px; font-size: 14px; }
+@media(max-width: 620px) { main { padding: 25px 16px; } nav ol { columns: 1; } h2 { font-size: 22px; } th,td { padding: 8px; } }
+@media print { main { max-width: none; padding: 0; } nav { display: none; } pre, table, aside { break-inside: avoid; } h2, h3 { break-after: avoid; } a { color: #222; } }
+</style></head><body><main id="top"><header><h1>Lean 4 Basic Syntax and Learning Resources</h1><p>COS 533 · Student Reference</p><p>Lean 4 is a functional programming language and interactive theorem prover. Use this guide to learn basic syntax, evaluate expressions, and verify mathematical proofs.</p><p><a href="https://live.lean-lang.org/" target="_blank" rel="noopener noreferrer">Open the Lean 4 Online Playground</a></p></header><nav aria-label="Contents"><h2>Contents</h2><ol><li><a href="#s1">Comments</a></li><li><a href="#s2">Basic data types</a></li><li><a href="#s3">Basic commands</a></li><li><a href="#s4">Defining values</a></li><li><a href="#s5">Arithmetic operators</a></li><li><a href="#s6">Comparison and logical operators</a></li><li><a href="#s7">Defining functions</a></li><li><a href="#s8">Conditional expressions</a></li><li><a href="#s9">Local variables</a></li><li><a href="#s10">Lists</a></li><li><a href="#s11">Pattern matching</a></li><li><a href="#s12">Recursive functions</a></li><li><a href="#s13">Mathematical propositions and quantifiers</a></li><li><a href="#s14">Mathematical theorems</a></li><li><a href="#s15">Common proof tactics</a></li><li><a href="#s16">Importing libraries</a></li><li><a href="#s17">Online documentation and learning resources</a></li><li><a href="#s18">Suggested Week 1 learning schedule</a></li><li><a href="#s19">Complete example: From programming to verification</a></li></ol></nav><section id="s1"><h2>1. Comments</h2><p>Comments explain code and are ignored by Lean.</p><pre><code>-- This is a single-line comment
+/-
+This is a
+multi-line comment.
+-/</code></pre></section><section id="s2"><h2>2. Basic data types</h2><div class="table-wrap"><table><thead><tr><th scope="col">Type</th><th scope="col">Meaning</th><th scope="col">Examples</th></tr></thead><tbody><tr><td><code>Nat</code></td><td>Natural numbers</td><td><code>0, 1, 24</code></td></tr><tr><td><code>Int</code></td><td>Integers</td><td><code>-5, 0, 10</code></td></tr><tr><td><code>Float</code></td><td>Floating-point numbers</td><td><code>3.14, 2.5</code></td></tr><tr><td><code>Bool</code></td><td>Boolean values</td><td><code>true, false</code></td></tr><tr><td><code>String</code></td><td>Text strings</td><td><code>&quot;Hello&quot;</code></td></tr><tr><td><code>Char</code></td><td>Single characters</td><td><code>&#x27;A&#x27;</code></td></tr><tr><td><code>Prop</code></td><td>Mathematical propositions</td><td><code>2 + 2 = 4</code></td></tr><tr><td><code>List Nat</code></td><td>List of natural numbers</td><td><code>[1, 2, 3]</code></td></tr><tr><td><code>Unit</code></td><td>Type with one value</td><td><code>()</code></td></tr></tbody></table></div><pre><code>#check (24 : Nat)
+#check (-5 : Int)
+#check (3.14 : Float)
+#check true
+#check &quot;Hello Lean&quot;
+#check &#x27;A&#x27;
+#check (2 + 2 = 4)
+#check [1, 2, 3]</code></pre></section><section id="s3"><h2>3. Basic commands</h2><div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th><th scope="col">Question</th></tr></thead><tbody><tr><td><code>#check</code></td><td>Check and display a type</td><td>What is its type?</td></tr><tr><td><code>#eval</code></td><td>Evaluate an expression</td><td>What is its value?</td></tr><tr><td><code>#reduce</code></td><td>Reduce an expression</td><td>What is its reduced form?</td></tr><tr><td><code>#print</code></td><td>Display a declaration</td><td>How is it defined?</td></tr><tr><td><code>def</code></td><td>Define a value or function</td><td>What is its definition?</td></tr><tr><td><code>theorem</code></td><td>Declare and prove a theorem</td><td>Can we prove it?</td></tr><tr><td><code>example</code></td><td>Provide an unnamed proof</td><td>Can we prove this example?</td></tr></tbody></table></div><pre><code>#check (2 + 3)    -- 2 + 3 : Nat
+#eval (2 + 3)     -- 5
+#reduce (2 + 3)   -- 5</code></pre><aside><strong>Remember:</strong> Type checking is not the same as computation or proving a proposition.</aside></section><section id="s4"><h2>4. Defining values</h2><p><strong>General syntax:</strong></p><pre><code>def name : Type := value</code></pre><pre><code>def age : Nat := 20
+def temperature : Int := -5
+def studentName : String := &quot;Alice&quot;
+def isStudent : Bool := true
+
+#eval age
+#eval temperature
+#eval studentName
+#eval isStudent</code></pre><p>Lean can also infer types automatically.</p><pre><code>def number := 100
+def message := &quot;Hello Lean&quot;
+
+#check number
+#check message</code></pre><p>These definitions are immutable; they cannot be reassigned like mutable variables in imperative programming.</p></section><section id="s5"><h2>5. Arithmetic operators</h2><div class="table-wrap"><table><thead><tr><th scope="col">Operator</th><th scope="col">Meaning</th><th scope="col">Example</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code>+</code></td><td>Addition</td><td><code>5 + 3</code></td><td><code>8</code></td></tr><tr><td><code>-</code></td><td>Subtraction</td><td><code>5 - 3</code></td><td><code>2</code></td></tr><tr><td><code>*</code></td><td>Multiplication</td><td><code>5 * 3</code></td><td><code>15</code></td></tr><tr><td><code>/</code></td><td>Natural number division</td><td><code>10 / 3</code></td><td><code>3</code></td></tr><tr><td><code>%</code></td><td>Modulo (remainder)</td><td><code>10 % 3</code></td><td><code>1</code></td></tr><tr><td><code>^</code></td><td>Exponentiation</td><td><code>2 ^ 3</code></td><td><code>8</code></td></tr></tbody></table></div><pre><code>#eval 5 + 3       -- 8
+#eval 5 - 3       -- 2
+#eval 5 * 3       -- 15
+#eval 10 / 3      -- 3
+#eval 10 % 3      -- 1
+#eval 2 ^ 3       -- 8
+
+#eval (3 - 5 : Nat)  -- 0
+#eval (3 - 5 : Int)  -- -2</code></pre><aside>Natural number subtraction cannot produce a negative number.</aside></section><section id="s6"><h2>6. Comparison and logical operators</h2><div class="table-wrap"><table><thead><tr><th scope="col">Operator</th><th scope="col">Meaning</th><th scope="col">Result type</th></tr></thead><tbody><tr><td><code>=</code></td><td>Mathematical equality</td><td><code>Prop</code></td></tr><tr><td><code>≠</code></td><td>Not equal</td><td><code>Prop</code></td></tr><tr><td><code>==</code></td><td>Boolean equality</td><td><code>Bool</code></td></tr><tr><td><code>!=</code></td><td>Boolean inequality</td><td><code>Bool</code></td></tr><tr><td><code>&lt;</code></td><td>Less than</td><td><code>Prop</code></td></tr><tr><td><code>&gt;</code></td><td>Greater than</td><td><code>Prop</code></td></tr><tr><td><code>≤</code></td><td>Less than or equal</td><td><code>Prop</code></td></tr><tr><td><code>≥</code></td><td>Greater than or equal</td><td><code>Prop</code></td></tr><tr><td><code>∧</code></td><td>Logical AND</td><td><code>Prop</code></td></tr><tr><td><code>∨</code></td><td>Logical OR</td><td><code>Prop</code></td></tr><tr><td><code>¬</code></td><td>Logical NOT</td><td><code>Prop</code></td></tr><tr><td><code>→</code></td><td>Logical implication (between propositions)</td><td><code>Prop</code></td></tr><tr><td><code>↔</code></td><td>If and only if</td><td><code>Prop</code></td></tr><tr><td><code>&amp;&amp;</code></td><td>Boolean AND</td><td><code>Bool</code></td></tr><tr><td><code>||</code></td><td>Boolean OR</td><td><code>Bool</code></td></tr><tr><td><code>!</code></td><td>Boolean NOT</td><td><code>Bool</code></td></tr></tbody></table></div><pre><code>#check (2 + 2 = 4)  -- Prop
+#check (2 + 2 = 5)  -- Prop
+
+#eval (2 + 2 == 4)  -- true
+#eval (2 + 2 == 5)  -- false
+
+#eval (true &amp;&amp; false)
+#eval (true || false)
+#eval (!true)</code></pre><aside>Both true and false mathematical statements have type <code>Prop</code>. A Boolean value has type <code>Bool</code>.</aside></section><section id="s7"><h2>7. Defining functions</h2><p><strong>General syntax:</strong></p><pre><code>def functionName (parameter : Type) : ReturnType :=
+  expression</code></pre><h3>Example 1: Pizza slices</h3><pre><code>def slices (boxes : Nat) : Nat :=
+  boxes * 8
+
+#check slices
+#eval slices 3  -- 24</code></pre><div class="table-wrap"><table><thead><tr><th scope="col">Syntax</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>def</code></td><td>Define a function or value.</td></tr><tr><td><code>slices</code></td><td>Function name.</td></tr><tr><td><code>boxes : Nat</code></td><td>A natural number input named boxes.</td></tr><tr><td><code>: Nat</code></td><td>Return type.</td></tr><tr><td><code>:=</code></td><td>Introduces the function definition.</td></tr><tr><td><code>boxes * 8</code></td><td>Function body.</td></tr></tbody></table></div><p>Lean uses spaces to pass arguments: <code>slices 3</code>, instead of <code>slices(3)</code> as in Python, C++, or Java.</p><h3>Example 2: Multiple parameters</h3><pre><code>def addNumbers (a : Nat) (b : Nat) : Nat :=
+  a + b
+
+def multiplyNumbers (a b : Nat) : Nat :=
+  a * b
+
+#eval addNumbers 3 5       -- 8
+#eval multiplyNumbers 3 5  -- 15</code></pre><h3>Example 3: Anonymous functions</h3><pre><code>def squareNumber := fun (x : Nat) =&gt; x * x
+#eval squareNumber 5  -- 25</code></pre><p><code>fun</code> is similar to <code>lambda</code> in Python.</p></section><section id="s8"><h2>8. Conditional expressions</h2><pre><code>if condition then
+  expression1
+else
+  expression2</code></pre><h3>Even or odd</h3><pre><code>def isEvenNumber (n : Nat) : Bool :=
+  if n % 2 == 0 then
+    true
+  else
+    false
+
+#eval isEvenNumber 8  -- true
+#eval isEvenNumber 7  -- false</code></pre><h3>Cybersecurity example: Password length</h3><pre><code>def validLength (password : String) : Bool :=
+  if password.length &gt;= 8 then
+    true
+  else
+    false
+
+#eval validLength &quot;abc&quot;       -- false
+#eval validLength &quot;abc12345&quot;  -- true</code></pre><aside>This checks password length only, not overall password security.</aside></section><section id="s9"><h2>9. Local variables</h2><p>Use <code>let</code> to define a local value inside an expression.</p><pre><code>def pizzaOrder (boxes : Nat) : Nat :=
+  let slicesPerBox := 8
+  let total := boxes * slicesPerBox
+  total
+
+#eval pizzaOrder 5  -- 40</code></pre><div class="table-wrap"><table><thead><tr><th scope="col">Statement</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>let slicesPerBox := 8</code></td><td>Define a local value.</td></tr><tr><td><code>let total := boxes * slicesPerBox</code></td><td>Calculate the total.</td></tr><tr><td><code>total</code></td><td>Return the result.</td></tr></tbody></table></div></section><section id="s10"><h2>10. Lists</h2><pre><code>def numbers : List Nat := [1, 2, 3, 4, 5]
+
+#eval numbers
+#eval numbers.length
+#eval numbers.reverse
+#eval numbers.sum
+#eval numbers.map (fun x =&gt; x * 2)
+#eval numbers.filter (fun x =&gt; x % 2 == 0)</code></pre><div class="table-wrap"><table><thead><tr><th scope="col">Expression</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code>numbers</code></td><td><code>[1, 2, 3, 4, 5]</code></td></tr><tr><td><code>numbers.length</code></td><td><code>5</code></td></tr><tr><td><code>numbers.reverse</code></td><td><code>[5, 4, 3, 2, 1]</code></td></tr><tr><td><code>numbers.sum</code></td><td><code>15</code></td></tr><tr><td><code>numbers.map (fun x =&gt; x * 2)</code></td><td><code>[2, 4, 6, 8, 10]</code></td></tr><tr><td><code>numbers.filter (fun x =&gt; x % 2 == 0)</code></td><td><code>[2, 4]</code></td></tr></tbody></table></div></section><section id="s11"><h2>11. Pattern matching</h2><p>Use <code>match</code> to select an expression based on the structure or value of an input.</p><pre><code>def accessLevel (role : Nat) : String :=
+  match role with
+  | 0 =&gt; &quot;Guest&quot;
+  | 1 =&gt; &quot;Student&quot;
+  | 2 =&gt; &quot;Administrator&quot;
+  | _ =&gt; &quot;Unknown&quot;
+
+#eval accessLevel 0  -- &quot;Guest&quot;
+#eval accessLevel 2  -- &quot;Administrator&quot;
+#eval accessLevel 5  -- &quot;Unknown&quot;</code></pre><p>The underscore <code>_</code> matches any remaining case.</p></section><section id="s12"><h2>12. Recursive functions</h2><p>A recursive function calls itself.</p><pre><code>def factorialExample (n : Nat) : Nat :=
+  match n with
+  | 0 =&gt; 1
+  | n + 1 =&gt; (n + 1) * factorialExample n
+
+#eval factorialExample 5  -- 120</code></pre><p>5! = 5 × 4 × 3 × 2 × 1 = 120. Lean checks that ordinary recursive definitions terminate.</p></section><section id="s13"><h2>13. Mathematical propositions and quantifiers</h2><div class="table-wrap"><table><thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Lean editor shortcut</th></tr></thead><tbody><tr><td><code>∀</code></td><td>For all</td><td><code>\forall</code></td></tr><tr><td><code>∃</code></td><td>There exists</td><td><code>\exists</code></td></tr><tr><td><code>∧</code></td><td>And</td><td><code>\and</code></td></tr><tr><td><code>∨</code></td><td>Or</td><td><code>\or</code></td></tr><tr><td><code>¬</code></td><td>Not</td><td><code>\not</code></td></tr><tr><td><code>→</code></td><td>Implies</td><td><code>\to</code></td></tr><tr><td><code>↔</code></td><td>If and only if</td><td><code>\iff</code></td></tr><tr><td><code>≠</code></td><td>Not equal</td><td><code>\ne</code></td></tr><tr><td><code>≤</code></td><td>Less than or equal</td><td><code>\le</code></td></tr><tr><td><code>≥</code></td><td>Greater than or equal</td><td><code>\ge</code></td></tr><tr><td><code>ℕ</code></td><td>Natural numbers (with Mathlib)</td><td><code>\N</code></td></tr><tr><td><code>ℤ</code></td><td>Integers (with Mathlib)</td><td><code>\Z</code></td></tr></tbody></table></div><pre><code>#check (∀ n : Nat, n + 0 = n)
+#check (∃ n : Nat, n + 2 = 5)
+#check (True ∧ False)
+#check (True → True)</code></pre><p>These are propositions. Checking their type does not prove them.</p></section><section id="s14"><h2>14. Mathematical theorems</h2><p><strong>General syntax:</strong></p><pre><code>theorem theoremName : proposition := by
+  proof</code></pre><pre><code>-- Basic arithmetic
+theorem addition_example : 2 + 3 = 5 := by
+  rfl
+
+-- A general property
+theorem add_zero_example (n : Nat) :
+    n + 0 = n := by
+  rfl
+
+-- Commutativity
+theorem addition_commutative (a b : Nat) :
+    a + b = b + a := by
+  exact Nat.add_comm a b
+
+-- Logical implication
+theorem implication_example (P Q : Prop)
+    (hp : P) (hpq : P → Q) : Q := by
+  exact hpq hp</code></pre></section><section id="s15"><h2>15. Common proof tactics</h2><p>Tactics help Lean construct mathematical proofs.</p><div class="table-wrap"><table><thead><tr><th scope="col">Tactic</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>rfl</code></td><td>Prove definitional equality.</td></tr><tr><td><code>exact</code></td><td>Provide a proof matching the goal.</td></tr><tr><td><code>intro</code></td><td>Introduce an assumption or variable.</td></tr><tr><td><code>apply</code></td><td>Apply a theorem to the current goal.</td></tr><tr><td><code>rw</code></td><td>Rewrite using an equality.</td></tr><tr><td><code>simp</code></td><td>Simplify an expression or proposition.</td></tr><tr><td><code>assumption</code></td><td>Use an existing assumption.</td></tr><tr><td><code>constructor</code></td><td>Construct a proof using a constructor.</td></tr><tr><td><code>cases</code></td><td>Split a proof into cases.</td></tr><tr><td><code>induction</code></td><td>Perform mathematical induction.</td></tr><tr><td><code>decide</code></td><td>Prove a decidable proposition by computation.</td></tr><tr><td><code>omega</code></td><td>Solve many linear integer and natural number arithmetic goals.</td></tr><tr><td><code>ring</code></td><td>Prove polynomial identities (Mathlib).</td></tr><tr><td><code>norm_num</code></td><td>Simplify numeric expressions (Mathlib).</td></tr></tbody></table></div><pre><code>theorem identity_example (P : Prop) : P → P := by
+  intro h
+  exact h
+
+theorem multiply_one_example (n : Nat) :
+    n * 1 = n := by
+  simp
+
+theorem arithmetic_example : 10 &gt; 3 := by
+  decide</code></pre></section><section id="s16"><h2>16. Importing libraries</h2><p>Mathlib provides a large collection of mathematical definitions, theorems, and proof tactics.</p><pre><code>import Mathlib
+
+theorem algebra_example (a b : ℝ) :
+    (a + b)^2 = a^2 + 2*a*b + b^2 := by
+  ring</code></pre><aside>Place imports at the beginning of a Lean file. Mathlib must be available in your Lean environment.</aside></section><section id="s17"><h2>17. Online documentation and learning resources</h2><div class="table-wrap"><table><thead><tr><th scope="col">Resource</th><th scope="col">Description</th><th scope="col">Level</th></tr></thead><tbody><tr><td><a href="https://lean-lang.org/doc/reference/latest/" target="_blank" rel="noopener noreferrer">The Lean Language Reference</a></td><td>Official reference for language syntax, data types, functions, operators, commands, and tactics.</td><td>All levels</td></tr><tr><td><a href="https://lean-lang.org/functional_programming_in_lean/" target="_blank" rel="noopener noreferrer">Functional Programming in Lean</a></td><td>Online textbook for basic programming, lists, matching, functions, and recursion.</td><td>Beginner–intermediate</td></tr><tr><td><a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener noreferrer">Theorem Proving in Lean 4</a></td><td>Online textbook covering logic, propositions, equality, tactics, and induction.</td><td>Beginner–advanced</td></tr><tr><td><a href="https://leanprover-community.github.io/mathematics_in_lean/" target="_blank" rel="noopener noreferrer">Mathematics in Lean</a></td><td>Formal mathematics: number theory, algebra, mathematical structures, and analysis.</td><td>Intermediate–advanced</td></tr><tr><td><a href="https://leanprover-community.github.io/mathlib4_docs/" target="_blank" rel="noopener noreferrer">Mathlib Documentation</a></td><td>Search mathematical definitions, theorems, and lemmas.</td><td>Intermediate–advanced</td></tr><tr><td><a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4" target="_blank" rel="noopener noreferrer">Natural Number Game</a></td><td>Interactive game for learning natural number proofs.</td><td>Beginner</td></tr><tr><td><a href="https://live.lean-lang.org/" target="_blank" rel="noopener noreferrer">Lean 4 Online Playground</a></td><td>Write, evaluate, and verify Lean code directly in your browser.</td><td>All levels</td></tr><tr><td><a href="https://lean-lang.org/" target="_blank" rel="noopener noreferrer">Lean Official Website</a></td><td>Official learning resources and installation instructions.</td><td>All levels</td></tr></tbody></table></div></section><section id="s18"><h2>18. Suggested Week 1 learning schedule</h2><p>A suggested two-hour introduction for COS 533.</p><div class="table-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Topic</th><th scope="col">Key syntax</th></tr></thead><tbody><tr><td>0–10 min</td><td>Introduction</td><td><code>Online playground</code></td></tr><tr><td>10–25 min</td><td>Data types</td><td><code>Nat, Int, Bool, String, Prop</code></td></tr><tr><td>25–40 min</td><td>Basic commands</td><td><code>#check, #eval, #print</code></td></tr><tr><td>40–55 min</td><td>Operators</td><td><code>+, -, *, %, =, ==</code></td></tr><tr><td>55–70 min</td><td>Functions</td><td><code>def, :=, let, fun</code></td></tr><tr><td>70–80 min</td><td>Conditionals</td><td><code>if, then, else</code></td></tr><tr><td>80–95 min</td><td>Propositions</td><td><code>∀, ∃, ∧, ∨, →</code></td></tr><tr><td>95–110 min</td><td>Proofs</td><td><code>theorem, by, rfl, simp, decide</code></td></tr><tr><td>110–120 min</td><td>In-class exercises</td><td><code>Cryptography and cybersecurity</code></td></tr></tbody></table></div><p>Save recursion, induction, and advanced tactics for later weeks.</p></section><section id="s19"><h2>19. Complete example: From programming to verification</h2><p>This educational Caesar cipher example connects Lean programming with cryptography. Letters are represented as numbers 0–25.</p><pre><code>-- Define encryption
+def encrypt (message key : Nat) : Nat :=
+  (message + key) % 26
+
+-- Define decryption
+def decrypt (cipher key : Nat) : Nat :=
+  (cipher + 26 - key % 26) % 26
+
+#check encrypt
+#check decrypt
+
+#eval encrypt 7 3   -- 10
+#eval decrypt 10 3  -- 7
+
+theorem encryption_example :
+    encrypt 7 3 = 10 := by
+  rfl
+
+theorem decryption_example :
+    decrypt (encrypt 7 3) 3 = 7 := by
+  rfl</code></pre><div class="table-wrap"><table><thead><tr><th scope="col">Statement</th><th scope="col">Expected result</th></tr></thead><tbody><tr><td><code>#check encrypt</code></td><td><code>encrypt (message key : Nat) : Nat</code></td></tr><tr><td><code>#check decrypt</code></td><td><code>decrypt (cipher key : Nat) : Nat</code></td></tr><tr><td><code>#eval encrypt 7 3</code></td><td>10</td></tr><tr><td><code>#eval decrypt 10 3</code></td><td>7</td></tr><tr><td><code>encryption_example</code></td><td>Proof accepted</td></tr><tr><td><code>decryption_example</code></td><td>Proof accepted</td></tr></tbody></table></div><aside>Caesar cipher is not secure modern encryption. These two theorems verify specific inputs, not general cryptographic correctness.</aside></section><footer><a href="#top">Back to top</a></footer></main></body></html>

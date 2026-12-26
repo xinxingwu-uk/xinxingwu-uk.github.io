@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+      *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172334;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:16px}main{width:min(100%,480px);background:white;border:1px solid #d7dee7;border-radius:20px;padding:24px;text-align:center}h1{font-size:28px;margin:0}p{color:#627087}button,input{font:inherit;border-radius:9px;padding:12px;border:1px solid #cbd5e1}button{cursor:pointer;background:#215ac4;color:white;border:0;font-weight:600}button:disabled{cursor:default;opacity:.55}input{width:100%;margin:10px 0} .secondary{background:#e9eff8;color:#215ac4}.wide{width:100%;margin:5px 0}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px auto;max-width:350px}.cell{aspect-ratio:1;background:#eef3fa;color:#215ac4;font-size:clamp(30px,10vw,60px);padding:0}.cell.o{color:#d97706}.cell:disabled{opacity:1}.scores{display:flex;justify-content:space-around;background:#f5f7fa;border-radius:10px;padding:12px}small{color:#627087;overflow-wrap:anywhere}#error{color:#b42318;min-height:24px}footer{border-top:1px solid #e2e8f0;margin-top:20px;padding-top:14px;font-size:12px;color:#627087}[hidden]{display:none!important}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>
+        Cloud Tic-Tac-Toe
+      </h1>
+      <p>
+        Two players. Any device.
+      </p>
+      <section id="lobby">
+        <button class="wide" id="create">
+          Create game
+        </button>
+        <input id="room" placeholder="Enter room code" autocomplete="off" spellcheck="false">
+        <button class="wide secondary" id="join">
+          Join game
+        </button>
+        <button class="wide secondary" id="resume" hidden>
+          Resume saved game
+        </button>
+      </section>
+      <section id="game" hidden>
+        <div class="scores">
+          <span>
+            X:
+            <b id="sx">
+              0
+            </b>
+          </span>
+          <span>
+            Draw:
+            <b id="sd">
+              0
+            </b>
+          </span>
+          <span>
+            O:
+            <b id="so">
+              0
+            </b>
+          </span>
+        </div>
+        <p id="status" aria-live="polite">
+        </p>
+        <div class="board" id="board">
+        </div>
+        <button id="again" class="wide" hidden>
+          Play again
+        </button>
+        <label for="invite">
+          Share this room code with your opponent
+        </label>
+        <input id="invite" readonly onclick="this.select()">
+        <button class="wide secondary" id="leave">
+          Back to lobby
+        </button>
+        <small>
+          Keep this browser's saved player session to resume your game.
+        </small>
+      </section>
+      <p id="error" role="status">
+      </p>
+      <footer>
+        Powered by Google Drive · ©Xinxing Wu
+      </footer>
+    </main>
+    <script>
+      const $=id=>document.getElementById(id);let session=null,state=null,busy=false,epoch=0,pending=null;const store='cloud-tictactoe-session-v1';function rpc(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));}function saved(){try{return JSON.parse(localStorage.getItem(store));}catch{return null;}}function persist(){try{localStorage.setItem(store,JSON.stringify(session));}catch{$('error').textContent='Browser storage unavailable; keep this tab open.';}}function render(){if(!state)return;$('lobby').hidden=true;$('game').hidden=false;$('invite').value=state.id;$('sx').textContent=state.score.X;$('so').textContent=state.score.O;$('sd').textContent=state.score.draw;$('status').textContent='You are '+state.role+' · Round '+state.round+' · '+(!state.ready?'Waiting for opponent':state.result==='draw'?'Draw!':state.result?state.result===state.role?'You win!':'Opponent wins':state.turn===state.role?'Your turn':'Opponent’s turn');$('again').hidden=!state.result;$('again').disabled=busy;[...$('board').children].forEach((b,i)=>{const mark=pending&&pending.i===i?pending.role:state.board[i];b.textContent=mark;b.className='cell '+mark.toLowerCase();b.disabled=busy||!state.ready||!!state.result||state.turn!==state.role||!!state.board[i];});}for(let i=0;i
+      <9;i++){let b=document.createElement('button');b.className='cell';b.setAttribute('aria-label','Square '+(i+1));b.onclick=()=>
+        action('move',i,state.version);$('board').append(b);}async function action(name,...args){if(busy)return;busy=true;if(name==='move')pending={i:args[0],role:state.role};render();$('error').textContent='';const e=epoch;try{const s=await rpc(name,session.id,session.key,...args);if(e===epoch&&(!state||s.version>=state.version))state=s;}catch(err){if(e===epoch)$('error').textContent=err.message||String(err);}finally{if(e===epoch){pending=null;busy=false;render();}}}async function enter(name,...args){if(busy)return;busy=true;$('error').textContent='';try{const r=await rpc(name,...args);session={id:r.state.id,key:r.key};state=r.state;persist();render();}catch(e){$('error').textContent=e.message||String(e);}finally{busy=false;render();}}$('create').onclick=()=>enter('createGame');$('join').onclick=()=>enter('joinGame',$('room').value.trim().toLowerCase());$('again').onclick=()=>action('again',state.version);$('resume').hidden=!saved();$('resume').onclick=async()=>{if(busy)return;session=saved();if(!session)return;await action('getGame');};$('leave').onclick=()=>{epoch++;pending=null;busy=false;session=null;state=null;$('game').hidden=true;$('lobby').hidden=false;$('resume').hidden=!saved();};let polling=false,failures=0;async function poll(){if(session&&!busy&&!polling&&!document.hidden){polling=true;const e=epoch, current=session;try{const s=await rpc('getGame',current.id,current.key);failures=0;if(e===epoch&&!busy&&(!state||s.version>=state.version)){state=s;render();}}catch(err){failures++;if(e===epoch&&!busy)$('error').textContent=err.message||String(err);}finally{polling=false;}}setTimeout(poll,failures?Math.min(8000,500*2**Math.min(failures,4)):!session||document.hidden||busy?250:state&&state.result?500:state&&state.ready&&state.turn===state.role?750:0);}setTimeout(poll,250);
+      </script>
+    </body>
+  </html>

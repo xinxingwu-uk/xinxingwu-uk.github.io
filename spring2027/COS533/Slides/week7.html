@@ -1,0 +1,1975 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"><base target="_blank">
+    <title>AI and Cipher Classification</title>
+    <meta name="description" content="A set of slides for Machine Learning">
+    <meta name="author" content="Xinxing Wu">
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+    <link rel="stylesheet" href="./reveal.js/dist/reset.css">
+    <link rel="stylesheet" href="./reveal.js/dist/reveal.css">
+    <link rel="stylesheet" href="./reveal.js/dist/theme/black.css" id="theme">
+    <link rel="stylesheet" href="./ics.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/css/style.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/css/effectsGreen.css">
+	<!--<link rel="stylesheet" href="./css/style.css">-->
+	<!--<link rel="stylesheet" href="./css/effectsGreen.css">-->
+
+    <!-- Code syntax highlighting -->
+    <link rel="stylesheet" href="./reveal.js/plugin/highlight/zenburn.css">
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.27.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+
+    <!--[if lt IE 9]>
+	<script src="./reveal.js/lib/js/html5shiv.js"></script>
+	<![endif]-->
+	<script>
+		Reveal.initialize({
+			controls: true,
+			progress: true,
+			center: false,
+			hash: true,
+			width: 1000,
+			margin: 0,
+			padding: 0,
+			disableLayout: true,
+			slideNumber: 'c/t',
+			plugins: [ RevealNotes, RevealSearch, RevealHighlight, RevealMarkdown ]
+		});
+
+		function startTime() {
+			const today = new Date();
+			let h = today.getHours();
+			const period = h >= 12 ? "p.m." : "a.m.";
+			h = h % 12;
+			if (h === 0) h = 12;
+			let m = today.getMinutes();
+			let s = today.getSeconds();
+			m = checkTime(m);
+			s = checkTime(s);
+			document.getElementById('realtimeclock').innerHTML =  h + ":" + m + ":" + s + " " + period;
+			setTimeout(startTime, 1000);
+		}
+
+		function checkTime(i) {
+			if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
+			return i;
+		}
+
+		
+
+			function startBubbleAnimation() {
+			const bubbleLayer = document.getElementById('bubbleLayer');
+			if (!bubbleLayer) return;
+
+			function createBubble() {
+				const bubble = document.createElement('span');
+				const size = Math.floor(8 + Math.random() * 22);
+				const left = Math.random() * 100;
+				const duration = Math.floor(28 + Math.random() * 22);
+				const drift = Math.floor(-120 + Math.random() * 240);
+
+				bubble.className = 'floating-bubble';
+				bubble.style.width = size + 'px';
+				bubble.style.height = size + 'px';
+				bubble.style.left = left + 'vw';
+				bubble.style.animationDuration = duration + 's';
+				bubble.style.setProperty('--bubble-drift', drift + 'px');
+
+				bubbleLayer.appendChild(bubble);
+				setTimeout(function () {
+					bubble.remove();
+				}, duration * 1000 + 500);
+			}
+
+			function createBubbleBurst() {
+				const bubbleCount = 18 + Math.floor(Math.random() * 12);
+				for (let i = 0; i < bubbleCount; i++) {
+					setTimeout(createBubble, i * 260);
+				}
+			}
+
+			// Show one soft burst shortly after loading, then repeat every 3 minutes.
+			setTimeout(createBubbleBurst, 2500);
+			setInterval(createBubbleBurst, 180000);
+		}
+	</script>
+
+	<style>
+	    pre {
+            background-color: black;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 16px;
+        }
+        code {
+            font-family: "Courier New", monospace;
+            color: #d63384; /* Python-style color */
+        }
+       spanGREEN {
+            display: inline;
+            background-color: green;
+            color: white;
+            padding: 10px;
+        }
+		spanYELLOW {
+            display: inline;
+            background-color: yellow;
+            color: white;
+            padding: 10px;
+        }
+		spanRED {
+            display: inline;
+            background-color: red;
+            color: white;
+            padding: 10px;
+        }
+
+		spanBYMix {
+            display: inline;
+            background-color: blue;
+            color: yellow;
+            padding: 10px;
+        }
+        .top-header {
+            position: relative;
+            z-index: 10010;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 4px 0 4px;
+            gap: 12px;
+        }
+        .top-header-left,
+        .top-header-center,
+        .top-header-right {
+            flex: 1 1 0;
+            display: flex;
+            align-items: flex-start;
+        }
+        .top-header-left {
+            justify-content: flex-start;
+        }
+        .top-header-center {
+            justify-content: center;
+        }
+        .top-header-right {
+            justify-content: flex-end;
+        }
+        .header-badge {
+            color: #ffffff;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #000000;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,.22);
+            padding: 6px 12px;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+        #realtimeclock {
+            display: inline-block;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .fullscreen-button {
+            position: relative;
+            z-index: 10011;
+            pointer-events: auto;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 43px;
+            height: 43px;
+            padding: 0;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #5f5f5f;
+            border-radius: 11px;
+            box-shadow: 0 4px 14px rgba(0,0,0,.22);
+            cursor: pointer;
+        }
+        .fullscreen-button:hover {
+            background: #151515;
+        }
+        .fullscreen-button:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .fullscreen-button svg {
+            width: 23px;
+            height: 23px;
+        }
+        #bubbleLayer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 9999;
+            background: transparent !important;
+        }
+        #bubbleCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: transparent !important;
+        }
+        .floating-bubble {
+            position: absolute;
+            bottom: -60px;
+            display: block;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.14);
+            animation-name: floatBubbleUp;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+            opacity: 0;
+        }
+        @keyframes floatBubbleUp {
+            0% {
+                transform: translate3d(0, 0, 0) scale(.85);
+                opacity: 0;
+            }
+            12% {
+                opacity: .30;
+            }
+            88% {
+                opacity: .18;
+            }
+            100% {
+                transform: translate3d(var(--bubble-drift), -112vh, 0) scale(1.2);
+                opacity: 0;
+            }
+        }
+        .reveal {
+            position: relative;
+            z-index: 1;
+        }
+        .reveal .slides {
+            margin-top: 30px !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .floating-bubble {
+                animation: none;
+                display: none;
+            }
+        }
+
+
+        /* Flying bird from KCFC2026_V2 */
+        .flying-flyer {
+          --green-deep: #003527;
+          --gold: #f2c94c;
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 10000;
+          width: 154px;
+          height: 82px;
+          display: block;
+          color: var(--green-deep);
+          cursor: pointer;
+          filter: drop-shadow(0 10px 12px rgba(0, 53, 39, 0.28));
+          will-change: transform;
+          transform: translate3d(24px, 84px, 0);
+          touch-action: manipulation;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transition: opacity 0.2s ease;
+        }
+        .flying-flyer.flyer-visible {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+        }
+        .flying-flyer:focus-visible {
+          outline: 3px solid var(--gold);
+          outline-offset: 5px;
+          border-radius: 22px;
+        }
+        .flying-flyer .flyer-bird-bob {
+          display: block;
+          width: 100%;
+          height: 100%;
+          animation: flyerBob 1.15s ease-in-out infinite;
+        }
+        .flying-flyer .flyer-bird-art {
+          position: relative;
+          display: block;
+          width: 100%;
+          height: 100%;
+          transition: transform 0.18s ease, filter 0.18s ease;
+          transform-origin: center;
+        }
+        .flying-flyer:hover .flyer-bird-art,
+        .flying-flyer:focus-visible .flyer-bird-art {
+          transform: scale(1.08);
+          filter: brightness(1.06);
+        }
+        .flying-flyer .flyer-bird-svg {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+          display: block;
+          transform-origin: center;
+          transition: transform 0.12s linear;
+        }
+        .flying-flyer .flyer-wing {
+          transform-box: view-box;
+          will-change: transform;
+        }
+        .flying-flyer .flyer-wing-back {
+          transform-origin: 78px 49px;
+          animation: none;
+        }
+        .flying-flyer .flyer-wing-front {
+          transform-origin: 79px 57px;
+          animation: none;
+        }
+        .flying-flyer .flyer-tail {
+          transform-box: fill-box;
+          transform-origin: right center;
+          animation: flyerTail 0.72s ease-in-out infinite alternate;
+        }
+        .flying-flyer .flyer-bird-label {
+          position: absolute;
+          left: 50%;
+          bottom: -1px;
+          transform: translateX(-50%);
+          min-width: 66px;
+          padding: 4px 13px 5px;
+          border: 2px solid rgba(255, 255, 255, 0.92);
+          border-radius: 999px;
+          background: var(--gold);
+          color: var(--green-deep);
+          box-shadow: 0 5px 12px rgba(0, 53, 39, 0.26);
+          text-align: center;
+          font-size: 1.0rem;
+          font-weight: 950;
+          letter-spacing: 0.04em;
+          line-height: 1;
+          white-space: nowrap;
+        }
+        .flying-flyer:hover .flyer-bird-label,
+        .flying-flyer:focus-visible .flyer-bird-label {
+          background: #ffffff;
+          box-shadow: 0 0 0 4px rgba(242, 201, 76, 0.35), 0 7px 16px rgba(0, 53, 39, 0.3);
+        }
+        @media (max-width: 620px) {
+          .flying-flyer {
+            width: 132px;
+            height: 72px;
+          }
+          .flying-flyer .flyer-bird-label {
+            min-width: 60px;
+            font-size: 0.76rem;
+          }
+        }
+
+        .qa-thanks-slide {
+            text-align: center;
+        }
+        .qa-thanks-wrap {
+            min-height: 620px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 36px 24px 24px;
+            box-sizing: border-box;
+        }
+        .qa-thanks-title {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 2.2em;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            margin: 8px 0 36px;
+            color: #ffffff;
+        }
+        .qa-flyer-bird {
+            --green-deep: #003527;
+            --gold: #f2c94c;
+            width: 250px;
+            height: 138px;
+            display: inline-block;
+            color: var(--green-deep);
+            filter: drop-shadow(0 12px 18px rgba(0, 53, 39, 0.30));
+        }
+        .qa-flyer-bird .flyer-bird-bob {
+            display: block;
+            width: 100%;
+            height: 100%;
+            animation: flyerBob 1.15s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-bird-art {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+        }
+        .qa-flyer-bird .flyer-bird-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            display: block;
+            transform-origin: center;
+        }
+        .qa-flyer-bird .flyer-wing {
+            transform-box: view-box;
+            will-change: transform;
+        }
+        .qa-flyer-bird .flyer-wing-back {
+            transform-origin: 78px 49px;
+            animation: flyerWingBack 0.7s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-wing-front {
+            transform-origin: 79px 57px;
+            animation: flyerWingFront 0.7s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-tail {
+            transform-box: fill-box;
+            transform-origin: right center;
+            animation: flyerTail 0.72s ease-in-out infinite alternate;
+        }
+        .qa-flyer-bird .flyer-bird-label {
+            position: absolute;
+            left: 50%;
+            bottom: -1px;
+            transform: translateX(-50%);
+            min-width: 80px;
+            padding: 5px 15px 6px;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            border-radius: 999px;
+            background: var(--gold);
+            color: var(--green-deep);
+            box-shadow: 0 5px 12px rgba(0, 53, 39, 0.26);
+            text-align: center;
+            font-size: 1.0rem;
+            font-weight: 950;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        @keyframes flyerBob {
+            0%, 100% { transform: translateY(2px) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        @keyframes flyerWingBack {
+            0%, 100% { transform: rotate(18deg) scaleY(0.84); }
+            50% { transform: rotate(-38deg) scaleY(1.12); }
+        }
+        @keyframes flyerWingFront {
+            0%, 100% { transform: rotate(12deg) scaleY(0.88); }
+            50% { transform: rotate(-31deg) scaleY(1.08); }
+        }
+        @keyframes flyerTail {
+            from { transform: rotate(-4deg); }
+            to { transform: rotate(5deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .qa-flyer-bird .flyer-bird-bob,
+            .qa-flyer-bird .flyer-wing,
+            .qa-flyer-bird .flyer-tail {
+                animation: none;
+            }
+        }
+
+        /* Natural flight: replace uniform CSS bobbing with motion tied to the
+           bird's actual speed, wing strokes and direction. No other slides change. */
+        .flying-flyer { transform-origin: center center; }
+        .flying-flyer .flyer-bird-bob { animation: none; }
+        .flying-flyer .flyer-tail { animation: none; }
+        .flying-flyer .flyer-bird-svg { transition: transform .24s ease-in-out; }
+        @media (prefers-reduced-motion: reduce) {
+          .flying-flyer, .flying-flyer .flyer-bird-art,
+          .flying-flyer .flyer-bird-svg { transition: none !important; }
+        }
+
+        /* Title slide only: two replaceable QR code cards, in the marked corners. */
+        #cover .wu-cover-qr {
+          position: absolute;
+          bottom: 21px;
+          z-index: 12;
+          width: 174px;
+          box-sizing: border-box;
+          padding: 8px 9px 10px;
+          border: 2px solid #e8c765;
+          border-radius: 17px;
+          background: #fffdfa;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+          color: #12261d;
+          font-family: Arial, Helvetica, sans-serif;
+          text-align: center;
+          line-height: 1;
+        }
+        #cover .wu-cover-qr-slides { left: 52px; }
+        #cover .wu-cover-qr-cv { right: 52px; }
+        #cover .wu-cover-qr-label {
+          font-size: 20px;
+          font-weight: 800;
+          line-height: 1.08;
+          margin: 0 0 6px;
+          color: #142920;
+        }
+        #cover .wu-cover-qr img {
+          display: block;
+          box-sizing: border-box;
+          width: 150px;
+          height: 150px;
+          margin: 0 auto;
+          background: white;
+          object-fit: contain;
+          image-rendering: auto;
+          border: none;
+          box-shadow: none;
+          border-radius: 0;
+        }
+        /* The Q&A dance is limited to the final slide, leaving other titles unchanged. */
+        .qa-thanks-slide .qa-thanks-title.wu-dance-pair {
+          display: flex;
+          flex-flow: row nowrap;
+          align-items: baseline;
+          justify-content: center;
+          gap: .20em;
+          white-space: nowrap;
+          width: 100%;
+          text-align: center;
+        }
+        .qa-thanks-slide .wu-dance-word {
+          display: inline-flex;
+          align-items: baseline;
+          transform-origin: center 85%;
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-letter {
+          display: inline-block;
+          transform-origin: center 80%;
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-and {
+          display: inline-block;
+          transform-origin: 50% 80%;
+          will-change: transform;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionDance 1.7s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerDance 1.7s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question .wu-dance-letter {
+          animation: wuLetterDanceLeft 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-dance-delay, 0s);
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer .wu-dance-letter {
+          animation: wuLetterDanceRight 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-dance-delay, 0s);
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndDance 1.7s ease-in-out infinite;
+        }
+        @keyframes wuQuestionDance {
+          0%,100% { transform: translate3d(0,0,0) rotate(-2deg); }
+          20% { transform: translate3d(-8px,-12px,0) rotate(-3.5deg); }
+          40% { transform: translate3d(-5px,3px,0) rotate(2.5deg); }
+          60% { transform: translate3d(-10px,-13px,0) rotate(-3deg); }
+          80% { transform: translate3d(-4px,3px,0) rotate(2deg); }
+        }
+        @keyframes wuAnswerDance {
+          0%,100% { transform: translate3d(0,0,0) rotate(2deg); }
+          20% { transform: translate3d(8px,-12px,0) rotate(3.5deg); }
+          40% { transform: translate3d(5px,3px,0) rotate(-2.5deg); }
+          60% { transform: translate3d(10px,-13px,0) rotate(3deg); }
+          80% { transform: translate3d(4px,3px,0) rotate(-2deg); }
+        }
+        @keyframes wuLetterDanceLeft {
+          0%,100% { transform: translate3d(0,3px,0) rotate(-5deg) scale(1); }
+          25% { transform: translate3d(-2px,-21px,0) rotate(-8deg) scale(1.08); }
+          50% { transform: translate3d(0,4px,0) rotate(7deg) scale(.98); }
+          75% { transform: translate3d(-1px,-11px,0) rotate(-6deg) scale(1.04); }
+        }
+        @keyframes wuLetterDanceRight {
+          0%,100% { transform: translate3d(0,3px,0) rotate(5deg) scale(1); }
+          25% { transform: translate3d(2px,-21px,0) rotate(8deg) scale(1.08); }
+          50% { transform: translate3d(0,4px,0) rotate(-7deg) scale(.98); }
+          75% { transform: translate3d(1px,-11px,0) rotate(6deg) scale(1.04); }
+        }
+        @keyframes wuAndDance {
+          0%,100% { transform: translateY(1px) scale(1); }
+          20%,60% { transform: translateY(-10px) scale(1.04); }
+          40%,80% { transform: translateY(2px) scale(.98); }
+        }
+
+        /* Interview title slide: smaller, neatly paired QR cards framing the speaker. */
+        #cover .wu-cover-qr {
+          width: 150px;
+          bottom: 36px;
+          padding: 8px 9px 9px;
+          border-width: 1.5px;
+          border-radius: 14px;
+          box-shadow: 0 5px 14px rgba(0,0,0,.18);
+        }
+        #cover .wu-cover-qr-slides { left: 91px; right: auto; }
+        #cover .wu-cover-qr-cv { right: 91px; left: auto; }
+        #cover .wu-cover-qr-label {
+          font-size: 16px;
+          margin: 0 0 5px;
+          letter-spacing: .02em;
+        }
+        #cover .wu-cover-qr img { width: 128px; height: 128px; }
+
+        /* Faculty-interview Q&A: restrained, symmetric motion rather than bouncing letters. */
+        .qa-thanks-slide .qa-thanks-title.wu-dance-pair {
+          gap: .22em;
+        }
+        .qa-thanks-slide .wu-dance-word,
+        .qa-thanks-slide .wu-dance-and {
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-letter {
+          animation: none !important;
+          transform: none !important;
+          will-change: auto;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionInterview 6.8s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerInterview 6.8s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndInterview 6.8s ease-in-out infinite;
+        }
+        @keyframes wuQuestionInterview {
+          0%, 18%, 78%, 100% { transform: translate(0,0) rotate(0deg); }
+          43%, 53% { transform: translate(-3px,-3px) rotate(-.35deg); }
+        }
+        @keyframes wuAnswerInterview {
+          0%, 18%, 78%, 100% { transform: translate(0,0) rotate(0deg); }
+          43%, 53% { transform: translate(3px,-3px) rotate(.35deg); }
+        }
+        @keyframes wuAndInterview {
+          0%, 18%, 78%, 100% { transform: translateY(0); }
+          43%, 53% { transform: translateY(-2px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .reveal .slides .qa-thanks-slide.present .wu-dance-question,
+          .reveal .slides .qa-thanks-slide.present .wu-dance-answer,
+          .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+            animation: none !important;
+          }
+        }
+
+        /* Interview cover: the QR codes and presenter share one dedicated footer row.
+           They stay in separate columns and never float over the title or name. */
+        #cover .wu-cover-footer {
+          position: relative;
+          display: grid;
+          grid-template-columns: 116px minmax(0, 1fr) 142px;
+          align-items: center;
+          column-gap: 26px;
+          box-sizing: border-box;
+          width: min(92%, 900px);
+          margin: 28px auto 0;
+          padding: 0 10px;
+          min-height: 130px;
+          clear: both;
+        }
+        #cover .wu-cover-footer .wu-cover-qr {
+          position: static !important;
+          inset: auto !important;
+          width: 142px;
+          max-width: 100%;
+          margin: 0;
+          padding: 6px 6px 7px;
+          border: 1.25px solid #e8c765;
+          border-radius: 12px;
+          background: #fffdfa;
+          box-shadow: 0 4px 12px rgba(0,0,0,.16);
+        }
+        #cover .wu-cover-footer .wu-cover-qr-slides { justify-self: start; }
+        #cover .wu-cover-footer .wu-cover-qr-cv { justify-self: end; }
+        #cover .wu-cover-footer .wu-cover-qr-label {
+          font-size: 18px;
+          font-weight: 800;
+          margin: 0 0 9px;
+          line-height: 1.15;
+        }
+        #cover .wu-cover-footer .wu-cover-qr img {
+          display: block;
+          width: 126px;
+          height: 126px;
+          max-width: 100%;
+          object-fit: contain;
+          border: 0;
+          margin: 0 auto;
+        }
+        #cover .wu-cover-presenter {
+          min-width: 0;
+          color: #ffffff;
+          font-family: inherit;
+          font-size: 0.84em;
+          font-weight: 400;
+          text-align: center;
+          white-space: nowrap;
+          line-height: 1.2;
+          align-self: center;
+        }
+        /* Interview closing: a visible but understated mirrored greeting. */
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-letter {
+          animation: none !important;
+          transform: none !important;
+        }
+        @keyframes wuQuestionInterviewRefined {
+          0%,100% { transform: translate3d(-1px,0,0) rotate(-.10deg); }
+          50% { transform: translate3d(-8px,-6px,0) rotate(-.65deg); }
+        }
+        @keyframes wuAnswerInterviewRefined {
+          0%,100% { transform: translate3d(1px,0,0) rotate(.10deg); }
+          50% { transform: translate3d(8px,-6px,0) rotate(.65deg); }
+        }
+        @keyframes wuAndInterviewRefined {
+          0%,100% { transform: translateY(0); }
+          50% { transform: translateY(-3px); }
+        }
+        /* Keep gentle motion even when reduced-motion is enabled, as requested.
+           For reduced-motion settings, minimize the distance further. */
+        @media (prefers-reduced-motion: reduce) {
+          .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+            animation: wuQuestionInterviewRefined 7s ease-in-out infinite !important;
+          }
+          .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+            animation: wuAnswerInterviewRefined 7s ease-in-out infinite !important;
+          }
+          .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+            animation: wuAndInterviewRefined 7s ease-in-out infinite !important;
+          }
+        }
+
+        /* Resume label only: compact KCFC-style dance inside the QR card. */
+        #cover .wu-cover-qr:has(.wu-resume-dance) {
+          overflow: hidden;
+        }
+        #cover .wu-resume-dance {
+          display: flex;
+          align-items: baseline;
+          justify-content: center;
+          gap: .25em;
+          white-space: nowrap;
+          transform-origin: 50% 85%;
+          will-change: transform;
+        }
+        #cover .wu-resume-word {
+          display: inline-flex;
+          align-items: baseline;
+          white-space: nowrap;
+        }
+        #cover .wu-resume-letter {
+          display: inline-block;
+          transform-origin: center 80%;
+          will-change: transform;
+        }
+        /* Keep the same rhythm with very small, contained movements. */
+        .reveal .slides #cover.present .wu-resume-dance {
+          animation: wuResumeWholeGroove 1.7s ease-in-out infinite;
+        }
+        .reveal .slides #cover.present .wu-resume-letter {
+          animation: wuResumeLetterGroove 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-resume-delay, 0s);
+        }
+        @keyframes wuResumeWholeGroove {
+          0%, 100% { transform: translate3d(0, 0, 0) rotate(-.3deg); }
+          20%      { transform: translate3d(-.5px, -1px, 0) rotate(.5deg); }
+          40%      { transform: translate3d(.5px, .3px, 0) rotate(-.4deg); }
+          60%      { transform: translate3d(.5px, -1.3px, 0) rotate(.4deg); }
+          80%      { transform: translate3d(-.5px, .2px, 0) rotate(-.3deg); }
+        }
+        @keyframes wuResumeLetterGroove {
+          0%, 100% { transform: translate3d(0, .2px, 0) rotate(-1deg) scale(1); }
+          25%      { transform: translate3d(0, -2px, 0) rotate(1.5deg) scale(1.02); }
+          50%      { transform: translate3d(0, .3px, 0) rotate(-1deg) scale(.995); }
+          75%      { transform: translate3d(0, -1px, 0) rotate(1deg) scale(1.01); }
+        }
+        /* Final Q&A slide only: reveal the slides QR card when Thanks is clicked. */
+        .reveal .slides .qa-thanks-slide .qa-slides-qr {
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          box-sizing: border-box;
+          margin: 44px auto 0;
+          padding: 10px 12px 12px;
+          border: 2px solid #e8c765;
+          border-radius: 14px;
+          background: #fffdfa;
+          color: #142920;
+          text-align: center;
+          box-shadow: 0 5px 14px rgba(0,0,0,.18);
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr[hidden] {
+          display: none !important;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr:not([hidden]) + div {
+          display: none;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr-label {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 24px;
+          font-weight: 800;
+          line-height: 1.15;
+          margin: 0 0 8px;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr img {
+          display: block;
+          width: min(250px, 29vh, 70vw);
+          height: auto;
+          aspect-ratio: 1 / 1;
+          max-width: none;
+          max-height: none;
+          margin: 0;
+          padding: 0;
+          object-fit: contain;
+          background: #fff;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+	</style>
+
+  </head>
+
+  <body onload="startTime(); startBubbleAnimation();">
+    <div id="bubbleLayer" aria-hidden="true"><canvas id="bubbleCanvas"></canvas></div>
+    <div aria-label="Flying bird with Thanks label" class="flying-flyer" role="img" tabindex="0" title="Thanks">
+      <span class="flyer-bird-bob">
+        <span class="flyer-bird-art">
+          <svg aria-hidden="true" class="flyer-bird-svg" viewBox="0 0 164 92" xmlns="http://www.w3.org/2000/svg">
+            <g class="flyer-tail">
+              <path d="M48 52 14 38 29 58 8 67 49 66Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <path d="M43 57C51 31 76 19 104 27c21 6 34 22 31 38-4 18-25 24-52 18-25-5-43-14-40-26Z" fill="#00543d" stroke="#003527" stroke-width="4"/>
+            <path d="M100 30c5-14 20-20 32-13 10 6 13 19 7 29-6 9-18 12-28 6-8-5-12-13-11-22Z" fill="#00543d" stroke="#003527" stroke-width="4"/>
+            <g class="flyer-wing flyer-wing-back">
+              <path d="M68 47C57 24 70 7 91 18c12 6 18 20 15 35-12-5-25-7-38-6Z" fill="#fff7c8" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <g class="flyer-wing flyer-wing-front">
+              <path d="M72 54c6-21 25-31 42-20 11 7 14 20 8 33-14-8-31-12-50-13Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <path d="m140 30 20 8-20 9Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="3"/>
+            <circle cx="127" cy="28" r="6" fill="#ffffff"/>
+            <circle class="flyer-bird-pupil" cx="129" cy="28" r="3" fill="#003527"/>
+            <path d="M92 72c11 4 20 4 28 0" fill="none" stroke="#f2c94c" stroke-linecap="round" stroke-width="4"/>
+          </svg>
+          <span class="flyer-bird-label">Thanks</span>
+        </span>
+      </span>
+    </div>
+    <div class="reveal" >
+      <div class="top-header">
+        <div class="top-header-left">
+          <button type="button" class="fullscreen-button" id="fullscreenButton" aria-label="Enter fullscreen" title="Enter fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 4H4v4 M16 4h4v4 M4 16v4h4 M20 16v4h-4" />
+            </svg>
+          </button>
+        </div>
+        <div class="top-header-right">
+          <div class="header-badge" id="realtimeclock"></div>
+        </div>
+      </div>
+      <div class="slides">
+
+  <div class="me">Xinxing Wu</div>
+  
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown id="cover"><textarea data-template>
+<!--<p class='titlep'>&nbsp;</p>-->
+# AI and Cipher Classification
+<hr>
+
+<div class="wu-cover-footer" aria-label="Presentation resources and presenter">
+
+<div class="wu-cover-presenter">Xinxing Wu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>Email</strong>: <a href="mailto:xinxing.wu@kysu.com">xinxing.wu@kysu.com</a> <br><br><div style="font-size: 22px;"><strong>Slides </strong><span style="color: blue;"><a href="https://xinxingwu-uk.github.io/Wu/" target="_blank">https://xinxingwu-uk.github.io/Wu/</a></span> <div style="font-size: 15px;">(<strong>Google Chrome</strong> recommended. Display issues? See <a href="./files/Note.html" target="_blank">Link</a>)</div> <br> <strong>Tool 1</strong>  <a href="https://www.w3schools.com/html/default.asp" target="_blank">HTML</a><br> <strong>Tool 2</strong>  <a href="https://www.w3schools.com/css/default.asp" target="_blank">CSS&nbsp;&nbsp;&nbsp;&nbsp;</a> 
+<br> <strong>Tool 3</strong>  <a href="https://www.w3schools.com/js/default.asp" target="_blank">JAVASCRIPT</a> 
+</div></div>
+
+<br>
+  <div class="wu-cover-qr wu-cover-qr-slides">
+  <div class="wu-cover-qr-label wu-resume-dance" aria-label="Wu's Resume"><span class="wu-resume-word"><span class="wu-resume-letter" style="--wu-resume-delay:-0.00s">O</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.14s">f</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.28s">f</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.42s">i</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.56s">c</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.70s">e</span></span><span class="wu-resume-word"><span class="wu-resume-letter" style="--wu-resume-delay:-0.84s">T</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.98s">i</span><span class="wu-resume-letter" style="--wu-resume-delay:-1.12s">m</span><span class="wu-resume-letter" style="--wu-resume-delay:-1.26s">e</span></span></div>
+  <img src="./images/qr.png" alt="Slides QR code placeholder">
+  </div>
+
+<!--
+  <div class="wu-cover-qr wu-cover-qr-slides">
+  <div class="wu-cover-qr-label">Slides</div>
+  <img src="cvqr.png" alt="Slides QR code placeholder">
+  </div>
+--> 
+
+</div></textarea></section>
+
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown><textarea data-template>
+## Outline
+
+[<p class="hover-underline-animation"><strong>Introduction</strong></p>](#/ch1)<br>
+[<p class="hover-underline-animation"><strong>Example</strong></p>](#/ch2)<br>
+[<p class="hover-underline-animation"><strong>Assignment</strong></p>](#/ch3)<br>
+[<p class="hover-underline-animation"><strong>Summary</strong></p>](#/ch4)
+
+</textarea></section>
+
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown><textarea data-template>
+<div class="definition-com-container">
+  <div class="definition-com-title">A quick joke</div>
+  <div class="definition-com-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+Why did the classifier bring a ruler to the science fair?
+
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q01">Show answer</button>
+<div id="answer-q01" class="answer-box"> It was willing to go to great lengths to win.
+
+</div>
+</div>
+</div>
+
+
+</textarea></section>
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+
+<section data-markdown id="ch1" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Introduction</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="definition-com-container">
+  <div class="definition-com-title">The champion who never read a letter
+</div>
+  <div class="definition-com-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<div class="shadeboxAnt">
+
+At the AI fair, a classifier labels every cipher worksheet correctly. A judge covers all the printed letters with paper. The model still gets every answer right.
+
+What information might still be visible?
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q02">Show answer</button>
+<div id="answer-q02" class="answer-box"> The sheet lengths. In this fictional collection, one label came from short signs and the other from long speeches.
+
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-com-container">
+  <div class="definition-com-title">The rematch</div>
+  <div class="definition-com-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<div class="shadeboxAnt">
+
+A judge makes equal numbers of short and long worksheets for each class. The same program now gets only half the labels right. No one changed its code.
+
+Why keep the rule fixed during the rematch?
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q03">Show answer</button>
+<div id="answer-q03" class="answer-box"> It isolates the effect of the new data. Changing both the data and the rule would make the score difference harder to explain.
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-com-container">
+  <div class="definition-com-title">The missing class</div>
+  <div class="definition-com-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<div class="shadeboxAnt">
+
+Ninety-five worksheets carry label A and five carry B. A system announces 95% accuracy. A volunteer notices the B tray is completely empty.
+
+How can those observations both be true?
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q04">Show answer</button>
+<div id="answer-q04" class="answer-box"> A rule that always chooses A gets 95 of 100 right and misses every B. Its recall for B is zero.
+
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Hashes/keyed tags answer different questions</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- A hash maps a message to a fixed-length digest. A collision occurs when different inputs have the same digest.
+
+- With a two-bit digest there are four possible values. Five distinct messages must share at least one digest value.
+
+- HMAC combines a secret key with a message. A verifier who shares the key can check the tag. Anyone who holds that key can also create a tag.
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Keep input feature separate from label
+</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-web-spider">
+
+The class uses synthetic worksheet lengths only. Each row has a length and a known label. The frozen rule predicts A below the cutoff and B at or above it.
+
+<div id="shadebox">
+
+Cutoff 12 means 11 predicts A and 12 predicts B.
+
+</div>
+
+<br>
+
+A shortcut appears when a feature such as length happens to track the label in one sample. We can test whether that pattern survives a different sample.
+
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Accuracy and recall use different totals
+</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-web-spider">
+
+<div id="shadebox">
+
+Accuracy = correct predictions ÷ all examples
+
+Recall for A = correct A predictions ÷ actual A examples
+</div>
+
+<br>
+
+For B, use the actual B count in the denominator. If a class has no examples, report its recall as undefined.
+
+In a confusion matrix, first locate the row for the true class. Then read how many predictions stayed in that class.
+
+</div>
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch2" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Example</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="question-container">
+  <div class="question-title">A mixed batch of ten worksheets</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+Use cutoff 12. The true A lengths are 6, 8, 9, 11, 12 and 15. The true B lengths are 7, 12, 14 and 18. Find overall accuracy and each class’s recall.
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+<table><tr><th>True class</th><th>Predicted A</th><th>Predicted B</th><th>Total</th></tr><tr><td>A</td><td>4</td><td>2</td><td>6</td></tr><tr><td>B</td><td>1</td><td>3</td><td>4</td></tr></table>
+
+<button type="button" class="reveal-btn" data-answer="answer-q05">Show answer</button>
+<div id="answer-q05" class="answer-box"> Accuracy is 7/10 = 70%. Recall for A is 4/6 ≈ 66.7%. Recall for B is 3/4 = 75%. Length 12 goes into the B column.
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Give every length both labels</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+Create a new batch where both classes have lengths 6, 9, 12 and 15. Keep cutoff 12.
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+<table><tr><th>Length</th><th>6</th><th>9</th><th>12</th><th>15</th></tr><tr><td>Prediction for either class</td><td>A</td><td>A</td><td>B</td><td>B</td></tr></table>
+
+</div>
+
+Can moving the cutoff make a length-only rule correct on both members of a matched pair?
+
+
+<button type="button" class="reveal-btn" data-answer="answer-q06">Show answer</button>
+<div id="answer-q06" class="answer-box"> At each length the two true labels differ. The rule must give both examples the same prediction. It gets one of each pair right, so accuracy remains 50%.
+
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Move the length cutoff</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-crawling-centipede">
+
+- True A lengths are 6, 8, 9, 11, 12 and 15. True B lengths are 7, 12, 14 and 18. Lengths below the cutoff predict A.
+
+- Cutoff 12
+
+```
+Accuracy     70%
+Correct A     4 of 6
+Correct B     3 of 4
+```
+
+Check both class counts when accuracy stays the same.
+
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Count the correct B predictions</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-flying-fly">
+
+<p>A teacher collects predictions for four actual B worksheets. The filter keeps only correct predictions. What percentage does it give?</p><pre><code>const guesses = ["B", "A", "B", "B"];
+const correct = guesses.filter(g => g === "B");
+const recall = 100 * correct.length / guesses.length;
+console.log(recall);</code></pre>
+<button type="button" class="reveal-btn" data-answer="answer-q07">Show answer</button>
+<div id="answer-q07" class="answer-box">75   Three of the four actual B worksheets received B. This percentage describes recall for B. Overall accuracy would also require the A rows.
+
+</div>
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">A score with a blind spot</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-flying-mosquito">
+
+The test set has 18 A worksheets and 2 B worksheets. A model always predicts A. Enter its recall for B as a percentage.
+
+<button type="button" class="reveal-btn" data-answer="answer-q08">Show answer</button>
+<div id="answer-q08" class="answer-box"> It recognizes zero of the two B worksheets. Its 90% overall accuracy hides that failure.
+
+</div>
+</div>
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch3" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Assignment</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="question-container">
+  <div class="question-title">A suspiciously good score</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- A classifier labels two sets of simulated cipher worksheets. Can it keep its score when the sheets have the same length distribution?
+
+- Calculate accuracy and recall for each class on original, length-matched and reversed-label samples.
+
+- At cutoff 10, why does the original score disappear when lengths are matched? What does reversing the labels reveal?
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:left;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+
+<a href="./files/Lab07/index.html" target="_blank" rel="noopener noreferrer">Lab 7</a>
+
+<a href="./files/Lab07-starter.js" download>Lab07-starter.js</a> for Lab 7 (Right click$\Longrightarrow$ Save link as ... )
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">What to submit</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-crawling-spider">
+
+<ol><li>Choose <b>Starter .js</b> in the lab. Open the file in a text editor. Replace the two <code>todo(…)</code> calls.</li><li>Save your changes and choose <b>Upload model</b>. Review the example checks. Try another input and explain your result.</li><li>Choose <b>Save report</b>. Submit the report and your .js file together as one Canvas assignment. Disclose any AI use.</li></ol>
+
+<p>Running the model in your browser does not submit it to Canvas.</p>
+
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Summary</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-web-spider">
+
+- A high score can reflect the way the dataset was collected.
+- Keep the model fixed and compare the same metrics on original, matched and reversed samples.
+- Report per-class recall so readers can see which group the model misses
+</div>
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+
+<section class="qa-thanks-slide">
+<br>
+  <div class="qa-thanks-wrap">
+    <div class="qa-thanks-title wu-dance-pair" aria-label="Question and Answer"><span class="wu-dance-word wu-dance-question"><span class="wu-dance-letter" style="--wu-dance-delay:-0.00s">Q</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.14s">u</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.28s">e</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.42s">s</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.56s">t</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.70s">i</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.84s">o</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.98s">n</span></span><span class="wu-dance-and">&amp;</span><span class="wu-dance-word wu-dance-answer"><span class="wu-dance-letter" style="--wu-dance-delay:-0.00s">A</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.14s">n</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.28s">s</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.42s">w</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.56s">e</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.70s">r</span></span></div>
+    <div class="qa-slides-qr" id="qaSlidesQr" hidden>
+      <div class="qa-slides-qr-label">Office Time</div>
+      <img src="./images/qr.png" alt="QR code for the presentation slides">
+    </div>
+    <div style="height: 150px;"></div>
+  </div>
+</section>
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+</div>
+</div>
+	
+
+<script>
+(function () {
+  function initVisibleBubbles() {
+    if (window.__visibleCanvasBubblesStarted) return;
+    window.__visibleCanvasBubblesStarted = true;
+
+    const layer = document.getElementById('bubbleLayer');
+    if (!layer) return;
+
+    let canvas = document.getElementById('bubbleCanvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'bubbleCanvas';
+      layer.appendChild(canvas);
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const colors = [
+      'rgba(255,255,255,0.38)',
+      'rgba(187,247,208,0.34)',
+      'rgba(191,219,254,0.34)',
+      'rgba(254,240,138,0.30)',
+      'rgba(252,231,243,0.32)',
+      'rgba(221,214,254,0.32)'
+    ];
+
+    let bubbles = [];
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.ceil(window.innerWidth * dpr);
+      canvas.height = Math.ceil(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeBubble(now, delay) {
+      const radius = 5 + Math.random() * 11;
+      return {
+        start: now + delay,
+        duration: 30000 + Math.random() * 15000,
+        x: Math.random() * window.innerWidth,
+        y: window.innerHeight + radius + Math.random() * 35,
+        radius: radius,
+        drift: -90 + Math.random() * 180,
+        wobble: 8 + Math.random() * 22,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      };
+    }
+
+    function burst() {
+      const now = performance.now();
+      const count = 28 + Math.floor(Math.random() * 12);
+      for (let i = 0; i < count; i++) {
+        bubbles.push(makeBubble(now, i * 110));
+      }
+    }
+
+    function draw(now) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      bubbles = bubbles.filter(function (b) {
+        const t = (now - b.start) / b.duration;
+        if (t < 0) return true;
+        if (t > 1) return false;
+
+        const ease = 1 - Math.pow(1 - t, 1.8);
+        const x = b.x + b.drift * ease + Math.sin(t * Math.PI * 4) * b.wobble;
+        const y = b.y - (window.innerHeight + 120) * ease;
+        const alpha = Math.sin(Math.PI * t);
+
+        ctx.globalAlpha = 0.55 * alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        ctx.globalAlpha = 0.45 * alpha;
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.stroke();
+
+        return true;
+      });
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Show once when opened, then every 3 minutes.
+    burst();
+    setInterval(burst, 180000);
+    requestAnimationFrame(draw);
+  }
+
+  window.startBubbleAnimation = initVisibleBubbles;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVisibleBubbles);
+  } else {
+    initVisibleBubbles();
+  }
+})();
+</script>
+
+<script>
+  // Register the fullscreen handler after the button exists in the document.
+  // Keep this independent of any slide engine or external network scripts.
+  (function () {
+    const button = document.getElementById('fullscreenButton');
+    if (!button) return;
+
+    function updateButton() {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+
+    function fullscreenFailure(error) {
+      console.warn('Browser did not allow fullscreen:', error);
+      button.title = 'Fullscreen blocked. Open this page in a browser tab or press F11.';
+      button.setAttribute('aria-label', button.title);
+    }
+
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        const active = document.fullscreenElement || document.webkitFullscreenElement;
+        let result;
+        if (active) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (!exit) { fullscreenFailure('Fullscreen exit is unsupported'); return; }
+          result = exit.call(document);
+        } else {
+          const root = document.documentElement;
+          const enter = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+          if (!enter) { fullscreenFailure('Fullscreen is unsupported'); return; }
+          result = enter.call(root);
+        }
+        if (result && typeof result.catch === 'function') result.catch(fullscreenFailure);
+      } catch (error) {
+        fullscreenFailure(error);
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateButton);
+    document.addEventListener('webkitfullscreenchange', updateButton);
+    document.addEventListener('MSFullscreenChange', updateButton);
+    document.addEventListener('keydown', function (event) {
+      // Also handle Escape in presentation or embedded-view contexts.
+      if (event.key === 'Escape' && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+      }
+    }, true);
+    updateButton();
+  })();
+</script>
+<script>
+  /* Natural flying-bird choreography, scoped to the final Q&A slide only. */
+  (function animateNaturalThanksBird() {
+    'use strict';
+    const bird = document.querySelector('.flying-flyer');
+    const lastSlide = document.querySelector('.qa-thanks-slide');
+    if (!bird || !lastSlide) return;
+    const slidesQr = lastSlide.querySelector('#qaSlidesQr');
+
+    const svg = bird.querySelector('.flyer-bird-svg');
+    const backWing = bird.querySelector('.flyer-wing-back');
+    const frontWing = bird.querySelector('.flyer-wing-front');
+    const tail = bird.querySelector('.flyer-tail');
+    const pupil = bird.querySelector('.flyer-bird-pupil');
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    // Follow broad, flowing arcs: the bird circles the page but also sweeps
+    // through its middle, rather than tracing the same rectangular border.
+    const waypoints = [
+      [0.10, 0.22], [0.30, 0.09], [0.65, 0.065], [0.89, 0.23],
+      [0.92, 0.52], [0.76, 0.81], [0.46, 0.71], [0.25, 0.88],
+      [0.07, 0.68], [0.15, 0.40]
+    ];
+    const loopMs = 32500;
+    const svgWidth = 164;
+    const svgHeight = 92;
+    let phase = 0;
+    let lastTime = 0;
+    let visible = false;
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+    let birdWidth = bird.offsetWidth || 154;
+    let birdHeight = bird.offsetHeight || 82;
+    let x = 24, y = 84;
+    let facingRight = true;
+    let pitch = 0;
+    let wingPhase = 0;
+    let flapAmplitude = 28;
+    let cycleTime = 0;
+    let hoverTime = 0;
+    let hovered = false;
+    let isFocused = false;
+    let pointerX = null, pointerY = null;
+    let boostUntil = 0;
+    let nextBlink = 3100;
+    let blinkStart = -1000;
+    let hoverUsed = false;
+
+    // The SVG artwork is unchanged; a tiny eyelid lets it blink occasionally.
+    let eyelid = null;
+    if (svg) {
+      eyelid = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      eyelid.setAttribute('class', 'flyer-bird-eyelid');
+      eyelid.setAttribute('cx', '127');
+      eyelid.setAttribute('cy', '28');
+      eyelid.setAttribute('rx', '6');
+      eyelid.setAttribute('ry', '0');
+      eyelid.setAttribute('fill', '#00543d');
+      svg.appendChild(eyelid);
+    }
+
+    function isFinalSlide() {
+      return lastSlide.classList.contains('present');
+    }
+
+    function syncVisibility() {
+      const shouldShow = isFinalSlide();
+      if (visible === shouldShow) return;
+      visible = shouldShow;
+      bird.classList.toggle('flyer-visible', visible);
+      bird.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      bird.tabIndex = visible ? 0 : -1;
+      lastTime = performance.now();
+      if (visible) {
+        // Resume with an inviting fly-in whenever the presenter reaches Q&A.
+        phase = 0;
+        cycleTime = 0;
+        wingPhase = 0;
+        pitch = 0;
+        hoverTime = 0;
+        hoverUsed = false;
+      } else {
+        if (slidesQr) slidesQr.hidden = true;
+        hovered = false;
+        isFocused = false;
+      }
+    }
+
+    function catmullRom(p0, p1, p2, p3, t) {
+      const t2 = t * t, t3 = t2 * t;
+      return .5 * (2 * p1 + (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+    }
+
+    function pointAt(progress) {
+      const count = waypoints.length;
+      const pos = (((progress % 1) + 1) % 1) * count;
+      const index = Math.floor(pos);
+      const t = pos - index;
+      const p0 = waypoints[(index - 1 + count) % count];
+      const p1 = waypoints[index];
+      const p2 = waypoints[(index + 1) % count];
+      const p3 = waypoints[(index + 2) % count];
+      return {
+        x: catmullRom(p0[0], p1[0], p2[0], p3[0], t),
+        y: catmullRom(p0[1], p1[1], p2[1], p3[1], t)
+      };
+    }
+
+    function measure() {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      birdWidth = bird.offsetWidth || 154;
+      birdHeight = bird.offsetHeight || 82;
+    }
+
+    function updateFlight(now, dt) {
+      const activeHover = hovered || isFocused || hoverTime > 0;
+      const boost = now < boostUntil ? 1.9 : 1;
+      const flightRhythm = .94 + .17 * Math.sin(phase * Math.PI * 6) +
+        .10 * Math.sin(cycleTime * .49);
+      const speed = activeHover ? .025 : clamp(flightRhythm * boost, .52, 2.15);
+
+      // Briefly hover at one turn per lap, as a real bird might check its route.
+      if (!hoverUsed && phase >= .315) {
+        hoverTime = 850;
+        hoverUsed = true;
+      }
+      if (phase < .04 && hoverUsed && cycleTime > 15) hoverUsed = false;
+      hoverTime = Math.max(0, hoverTime - dt);
+      phase = (phase + dt / loopMs * speed) % 1;
+
+      const pos = pointAt(phase);
+      const ahead = pointAt(phase + .004);
+      const farther = pointAt(phase + .013);
+      const vx = ahead.x - pos.x;
+      const vy = ahead.y - pos.y;
+      const curve = vx * (farther.y - ahead.y) - vy * (farther.x - ahead.x);
+
+      // Point toward the direction of travel, lean into a curve, and float
+      // slightly in time with the wingbeats rather than bobbing mechanically.
+      if (Math.abs(vx) > .0013) {
+        const right = vx > 0;
+        if (right !== facingRight) {
+          facingRight = right;
+          if (svg) svg.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+        }
+      }
+      const bank = clamp(curve * 4200, -10, 10);
+      const climb = clamp(Math.atan2(vy, Math.abs(vx) + .004) * 8, -9, 9);
+      const tiltTarget = bank + climb * .48;
+      pitch += (tiltTarget - pitch) * (1 - Math.exp(-dt / 250));
+
+      const bob = Math.sin(wingPhase) * (activeHover ? 3.4 : 1.4) +
+        Math.sin(now * .0014) * 2.0;
+      const depth = .94 + .065 * Math.sin(phase * Math.PI * 4 + .5);
+      const margin = 15;
+      x = margin + pos.x * Math.max(0, viewportWidth - birdWidth - 2 * margin);
+      y = margin + pos.y * Math.max(0, viewportHeight - birdHeight - 2 * margin) + bob;
+      x = clamp(x, margin, Math.max(margin, viewportWidth - birdWidth - margin));
+      y = clamp(y, margin, Math.max(margin, viewportHeight - birdHeight - margin));
+      bird.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${pitch.toFixed(2)}deg) scale(${depth.toFixed(3)})`;
+
+      // Flap hard while climbing or hovering, then spread the wings and glide.
+      // Transitions between modes are eased so the motion never snaps.
+      const mode = cycleTime % 12.8;
+      const gliding = !activeHover && ((mode > 4.8 && mode < 7.7) || (mode > 11.3));
+      const desiredAmplitude = gliding ? 3 : activeHover ? 43 : 31;
+      flapAmplitude += (desiredAmplitude - flapAmplitude) *
+        (1 - Math.exp(-dt / 380));
+      const frequency = activeHover ? 17 : gliding ? 3.3 : 11.4;
+      wingPhase += dt * frequency / 1000;
+      const backAngle = -12 - Math.sin(wingPhase) * flapAmplitude;
+      const frontAngle = -9 - Math.sin(wingPhase + .35) * flapAmplitude * .92;
+      if (backWing) backWing.setAttribute('transform', `rotate(${backAngle.toFixed(2)} 78 49)`);
+      if (frontWing) frontWing.setAttribute('transform', `rotate(${frontAngle.toFixed(2)} 79 57)`);
+      if (tail) {
+        const wag = Math.sin(now * .0032) * 5 + bank * .4;
+        tail.setAttribute('transform', `rotate(${wag.toFixed(2)} 49 59)`);
+      }
+    }
+
+    function updateFace(now) {
+      if (pupil) {
+        const eyeX = 127, eyeY = 28;
+        let targetX = Math.sin(now * .00071) * 1.15;
+        let targetY = Math.cos(now * .0009) * .75;
+        if (pointerX !== null && pointerY !== null) {
+          const scale = Math.min(birdWidth / svgWidth, birdHeight / svgHeight);
+          const svgX = (birdWidth - svgWidth * scale) / 2;
+          const svgY = (birdHeight - svgHeight * scale) / 2;
+          const actualEyeX = x + svgX + (facingRight ? eyeX : svgWidth - eyeX) * scale;
+          const actualEyeY = y + svgY + eyeY * scale;
+          const dx = pointerX - actualEyeX;
+          const dy = pointerY - actualEyeY;
+          const distance = Math.hypot(dx, dy) || 1;
+          targetX = (facingRight ? dx : -dx) / distance * 2.15;
+          targetY = dy / distance * 2.15;
+        }
+        pupil.setAttribute('cx', (eyeX + targetX).toFixed(2));
+        pupil.setAttribute('cy', (eyeY + targetY).toFixed(2));
+      }
+      if (eyelid) {
+        if (now >= nextBlink) {
+          blinkStart = now;
+          nextBlink = now + 3100 + Math.random() * 4000;
+        }
+        const blinkElapsed = now - blinkStart;
+        const closed = blinkElapsed >= 0 && blinkElapsed < 190 ?
+          Math.sin(blinkElapsed / 190 * Math.PI) : 0;
+        eyelid.setAttribute('ry', (closed * 6.3).toFixed(2));
+      }
+    }
+
+    function frame(now) {
+      const dt = clamp(now - (lastTime || now), 0, 60);
+      lastTime = now;
+      if (visible && isFinalSlide()) {
+        // Always animate the bird on the Q&A slide. The previous reduced-motion
+        // branch froze it in place on Windows when animations were disabled.
+        cycleTime += dt / 1000;
+        updateFlight(now, dt);
+        updateFace(now);
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+    }, { passive: true });
+    bird.addEventListener('pointerenter', () => { hovered = true; });
+    bird.addEventListener('pointerleave', () => { hovered = false; });
+    bird.addEventListener('focus', () => { isFocused = true; });
+    bird.addEventListener('blur', () => { isFocused = false; });
+    bird.addEventListener('click', () => {
+      if (isFinalSlide() && slidesQr) slidesQr.hidden = false;
+      // A short playful burst of speed after a click, without opening a link.
+      boostUntil = performance.now() + 1950;
+      hoverTime = 0;
+      hovered = false;
+      bird.blur();
+    });
+    window.addEventListener('resize', () => { measure(); lastTime = performance.now(); }, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', measure, { passive: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      lastTime = performance.now();
+    });
+
+    // Observe the slide itself, so the bird disappears immediately when
+    // navigating away even if a plugin initializes Reveal asynchronously.
+    new MutationObserver(syncVisibility).observe(lastSlide, { attributes: true, attributeFilter: ['class'] });
+    function hookReveal() {
+      if (window.Reveal && typeof window.Reveal.on === 'function') {
+        window.Reveal.on('slidechanged', syncVisibility);
+        window.Reveal.on('ready', syncVisibility);
+      }
+      syncVisibility();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hookReveal);
+    } else {
+      hookReveal();
+    }
+    measure();
+    syncVisibility();
+    window.requestAnimationFrame(frame);
+  })();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  document.querySelectorAll(".delayed-formula").forEach(function (formula) {
+
+    let timer;
+
+    const observer = new IntersectionObserver(function (entries) {
+
+      entries.forEach(function (entry) {
+
+        clearTimeout(timer);
+
+        if (entry.isIntersecting) {
+
+          timer = setTimeout(function () {
+            formula.style.opacity = "1";
+          }, 5000);
+
+        } else {
+
+          formula.style.opacity = "0";
+
+        }
+
+      });
+
+    }, { threshold: 0.5 });
+
+    observer.observe(formula.closest(".question-container"));
+
+  });
+
+});
+</script>
+<script>
+(function () {
+  const timers = new WeakMap();
+  let audioContext;
+
+  function beep(frequency = 880, duration = 0.15) {
+    if (!audioContext || audioContext.state !== "running") return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.value = 0.3;
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, audioContext.currentTime + duration
+    );
+    oscillator.stop(audioContext.currentTime + duration);
+  }
+
+  document.addEventListener("click", function (e) {
+    const button = e.target.closest(
+      '.practice-timer a[href="#start"], ' +
+      '.practice-timer a[href="#reset"]'
+    );
+
+    if (!button) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const timer = button.closest(".practice-timer");
+    const readout = timer.querySelector("[data-readout]");
+    const duration = Number(timer.dataset.seconds) || 60;
+
+    function display(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+
+      readout.textContent =
+        String(m).padStart(2, "0") + ":" +
+        String(s).padStart(2, "0");
+
+      readout.style.fontWeight = "bold";
+      readout.style.fontSize =
+        seconds <= 10 ? "60px" : "36px";
+
+      readout.style.color =
+        seconds <= 10 ? "red" : "";
+    }
+
+    // Reset button
+    if (button.getAttribute("href") === "#reset") {
+      clearInterval(timers.get(timer));
+      timers.delete(timer);
+      display(duration);
+      return;
+    }
+
+    // Prevent multiple countdowns
+    if (timers.has(timer)) return;
+
+    // Enable sound after clicking Start
+    try {
+      if (!audioContext) {
+        audioContext = new (
+          window.AudioContext || window.webkitAudioContext
+        )();
+      }
+      audioContext.resume().catch(() => {});
+    } catch (error) {
+      console.warn("Audio is unavailable.", error);
+    }
+
+    const endTime = Date.now() + duration * 1000;
+    let previousSecond = duration;
+
+    display(duration);
+
+    const interval = setInterval(function () {
+      const remaining = Math.max(
+        0, Math.ceil((endTime - Date.now()) / 1000)
+      );
+
+      if (remaining === previousSecond) return;
+
+      previousSecond = remaining;
+      display(remaining);
+
+      // Warning sound during the last 10 seconds
+      if (remaining <= 10 && remaining > 0) {
+        beep(880, 0.15);
+      }
+
+      // Final alarm
+      if (remaining === 0) {
+        beep(1200, 1);
+        clearInterval(interval);
+        timers.delete(timer);
+      }
+
+    }, 100);
+
+    timers.set(timer, interval);
+  }, true);
+})();
+</script>
+<script>
+(() => {
+  const slider = document.getElementById("slider1");
+  const box = slider.closest(".experiment");
+  const value = box.querySelector(".livevalue");
+  const out = box.querySelector(".liveoutput");
+
+  const data = JSON.parse(
+    box.querySelector('script[type="application/json"]').textContent
+  );
+
+  out.style.display = "block";
+  out.style.whiteSpace = "pre-wrap";
+
+  function update() {
+    const i = Number(slider.value);
+
+    value.textContent = " " + data.values[i];
+    out.textContent = data.outputs[i].join("\n");
+  }
+
+  slider.addEventListener("input", update);
+
+  // Prevent arrow keys from changing Reveal.js slides.
+  slider.addEventListener("keydown", e => e.stopPropagation());
+
+  // Display the initial result.
+  update();
+})();
+</script>
+<script src="./reveal.js/dist/reveal.js"></script>
+<script src="./reveal.js/plugin/zoom/zoom.js"></script>
+<script src="./reveal.js/plugin/notes/notes.js"></script>
+<script src="./reveal.js/plugin/search/search.js"></script>
+<script src="./reveal.js/plugin/markdown/markdown.js"></script>
+<script src="./reveal.js/plugin/highlight/highlight.js"></script>
+<script src="./reveal.js/plugin/math/math.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/settings.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/effects.js"></script>
+<!--<script src="./js/settings.js"></script>-->
+<!--<script src="./js/effects.js"></script>-->
+<script src="./js/svm_climbing_ant.js"></script>
+<script src="./js/svm_flying_fly.js"></script>
+<script src="./js/svm_crawling_centipede.js"></script>
+<script src="./js/svm_flying_mosquito.js"></script>
+<script src="./js/svm_jumping_cricket.js"></script>
+<script src="./js/svm_crawling_spider.js"></script>
+<script src="./js/svm_web_spider.js"></script>
+
+</body>
+</html>

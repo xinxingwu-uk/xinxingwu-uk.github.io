@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ enum vs enum class</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: #222222;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    h1, h2, h3 {
+      color: #111111;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin-top: 36px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    p {
+      margin: 12px 0;
+    }
+
+    .note {
+      background: #f7f7f7;
+      border-left: 4px solid #555555;
+      padding: 14px 16px;
+      margin: 18px 0;
+    }
+
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+    }
+
+    pre {
+      background: #f5f5f5;
+      border: 1px solid #dddddd;
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+    }
+
+    th, td {
+      border: 1px solid #cccccc;
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f3f3;
+    }
+
+    .summary {
+      margin-top: 36px;
+      padding: 18px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .keyword {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>C++: <code>enum Day</code> vs <code>enum class Day</code></h1>
+
+    <p>
+      In C++, both <code>enum Day</code> and <code>enum class Day</code>
+      create a new type named <code>Day</code>.
+    </p>
+
+    <div class="note">
+      <strong>Idea:</strong>
+      <code>Day</code> is the type, while values such as
+      <code>Monday</code>, <code>Tuesday</code>, and <code>Wednesday</code>
+      are possible values of that type.
+    </div>
+
+    <h2>1. <code>Day</code> is a new type</h2>
+
+    <pre><code>enum class Day {
+    Monday,
+    Tuesday,
+    Wednesday
+};</code></pre>
+
+    <p>After this declaration, <code>Day</code> is a type.</p>
+
+    <pre><code>Day today;
+Day tomorrow;</code></pre>
+
+    <p>You can give those variables values that belong to the <code>Day</code> type:</p>
+
+    <pre><code>today = Day::Monday;
+tomorrow = Day::Tuesday;</code></pre>
+
+    <p>
+      So you can think of it like this:
+    </p>
+
+    <pre><code>Day          → the type
+Day::Monday  → a value of type Day
+Day::Tuesday → a value of type Day</code></pre>
+
+    <h2>2. Regular <code>enum Day</code></h2>
+
+    <pre><code>enum Day {
+    Monday,
+    Tuesday,
+    Wednesday
+};
+
+Day today = Monday;</code></pre>
+
+    <p>
+      This also creates a new type called <code>Day</code>.
+      However, the names <code>Monday</code>, <code>Tuesday</code>,
+      and <code>Wednesday</code> are placed into the surrounding scope.
+    </p>
+
+    <p>That is why you can write:</p>
+
+    <pre><code>Day today = Monday;</code></pre>
+
+    <p>instead of requiring:</p>
+
+    <pre><code>Day today = Day::Monday;</code></pre>
+
+    <h2>3. <code>enum class Day</code></h2>
+
+    <pre><code>enum class Day {
+    Monday,
+    Tuesday,
+    Wednesday
+};
+
+Day today = Day::Monday;</code></pre>
+
+    <p>
+      With <code>enum class</code>, the values are scoped inside the
+      <code>Day</code> type.
+    </p>
+
+    <p>Therefore, you normally write:</p>
+
+    <pre><code>Day::Monday
+Day::Tuesday
+Day::Wednesday</code></pre>
+
+    <p>
+      This makes it clearer that <code>Monday</code> belongs to
+      <code>Day</code>.
+    </p>
+
+    <h2>4. Main differences</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th><code>enum Day</code></th>
+          <th><code>enum class Day</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Creates a new type named <code>Day</code></td>
+          <td>Yes</td>
+          <td>Yes</td>
+        </tr>
+        <tr>
+          <td>Typical way to access a value</td>
+          <td><code>Monday</code></td>
+          <td><code>Day::Monday</code></td>
+        </tr>
+        <tr>
+          <td>Values are scoped inside <code>Day</code></td>
+          <td>No</td>
+          <td>Yes</td>
+        </tr>
+        <tr>
+          <td>Automatically converts to an integer</td>
+          <td>Yes</td>
+          <td>No</td>
+        </tr>
+        <tr>
+          <td>Type safety</td>
+          <td>Weaker</td>
+          <td>Stronger</td>
+        </tr>
+        <tr>
+          <td>Avoids value-name conflicts</td>
+          <td>Less effectively</td>
+          <td>Yes</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Conversion to integers</h2>
+
+    <h3>Regular enum</h3>
+
+    <pre><code>enum Day {
+    Monday,
+    Tuesday
+};
+
+int number = Monday;   // OK</code></pre>
+
+    <p>
+      A regular enum value can automatically convert to an integer.
+      By default, <code>Monday</code> is usually <code>0</code> and
+      <code>Tuesday</code> is usually <code>1</code>.
+    </p>
+
+    <h3>enum class</h3>
+
+    <pre><code>enum class Day {
+    Monday,
+    Tuesday
+};
+
+int number = Day::Monday;   // Error</code></pre>
+
+    <p>
+      <code>enum class</code> does not automatically convert its values
+      to integers.
+    </p>
+
+    <p>If you really want the integer representation, you can convert it explicitly:</p>
+
+    <pre><code>int number = static_cast&lt;int&gt;(Day::Monday);</code></pre>
+
+    <h2>6. Avoiding name conflicts</h2>
+
+    <p>A regular enum can cause naming conflicts:</p>
+
+    <pre><code>enum Day {
+    Monday,
+    Tuesday
+};
+
+enum WorkStatus {
+    Monday,   // Error: Monday already exists
+    Working
+};</code></pre>
+
+    <p>
+      Both enums try to put the name <code>Monday</code> into the same
+      surrounding scope.
+    </p>
+
+    <p>With <code>enum class</code>, the names remain separate:</p>
+
+    <pre><code>enum class Day {
+    Monday,
+    Tuesday
+};
+
+enum class WorkStatus {
+    Monday,
+    Working
+};
+
+Day day = Day::Monday;
+WorkStatus status = WorkStatus::Monday;</code></pre>
+
+    <p>
+      There is no conflict because one value is
+      <code>Day::Monday</code> and the other is
+      <code>WorkStatus::Monday</code>.
+    </p>
+
+    <h2>7. Simple mental model</h2>
+
+    <p>A regular enum:</p>
+
+    <pre><code>enum Day</code></pre>
+
+    <p>can be thought of as:</p>
+
+    <div class="note">
+      “Create a type called <code>Day</code>, but also make names like
+      <code>Monday</code> available in the surrounding scope.”
+    </div>
+
+    <p>An enum class:</p>
+
+    <pre><code>enum class Day</code></pre>
+
+    <p>can be thought of as:</p>
+
+    <div class="note">
+      “Create a type called <code>Day</code>, and keep its values inside
+      that type, such as <code>Day::Monday</code>.”
+    </div>
+
+    <div class="summary">
+      <h2 style="margin-top: 0;">Summary</h2>
+
+      <p>
+        <span class="keyword"><code>Day</code> is a new type</span>
+        in both <code>enum Day</code> and <code>enum class Day</code>.
+      </p>
+
+      <p>
+        The main difference is how the values behave.
+        A regular <code>enum</code> is older and less strict.
+        An <code>enum class</code> keeps its values scoped inside the type
+        and provides stronger type safety.
+      </p>
+
+      <p>
+        For modern C++, a good beginner rule is:
+        <strong>prefer <code>enum class</code> unless you specifically need a regular enum.</strong>
+      </p>
+    </div>
+  </main>
+</body>
+</html>

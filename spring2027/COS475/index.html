@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 475 | Game Design and Development</title>
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; background: #191919; }
+  body { margin: 0; background: #191919; color: #f5f5f5; font-family: 'Source Sans Pro', 'Segoe UI', Arial, sans-serif; font-size: 24px; line-height: 1.4; }
+  main { padding: 10px 14px 18px 38px; max-width: 1600px; margin: 0 auto; }
+  .course { color: #b3dfcf; font-size: 23px; font-weight: 600; letter-spacing: .15px; }
+  .course span { margin: 0 9px; }
+  h1 { font-size: clamp(34px, 4.75vw, 64px); font-weight: 650; line-height: 1.12; letter-spacing: .5px; margin: 24px 0 25px; }
+  p { margin: 0; }
+  .intro { color: #dedede; margin-bottom: 36px; }
+  .weeks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 51px; }
+  .week { display: grid; grid-template-columns: 147px minmax(0, 1fr); align-items: baseline; gap: 0; min-height: 65px; padding: 12px 0 13px; border-bottom: 1px solid #454545; }
+  .week strong { font-size: 24px; font-weight: 700; white-space: nowrap; }
+  .week a, .week .no-class { font-size: 28px; line-height: 1.3; letter-spacing: .15px; }
+  a { color: #42a5e8; text-decoration: none; }
+  a:hover { color: #8bcfff; text-decoration: underline; }
+  a:focus-visible { outline: 2px solid #b3dfcf; outline-offset: 4px; }
+  .no-class { color: #dedede; }
+  footer { margin-top: 31px; color: #dedede; }
+  footer p + p { margin-top: 14px; }
+  footer .separator { margin: 0 10px; }
+  @media(max-width: 950px) { main { padding: 16px 24px 24px; } .weeks { gap: 28px; } .week { grid-template-columns: 120px minmax(0,1fr); } .week strong { font-size: 19px; } .week a, .week .no-class { font-size: 22px; } body { font-size: 20px; } }
+  @media(max-width: 680px) { .weeks { grid-template-columns: 1fr; gap: 0; } .course { font-size: 17px; } .course span { margin: 0 4px; } h1 { margin: 20px 0; } .intro { margin-bottom: 20px; } .week { min-height: 58px; } footer { font-size: 18px; } }
+
+  /* Office Time QR code, shared with Lab 1. */
+  main { position: relative; }
+  .office-qr { position: absolute; right: 14%; bottom: 18px; width: 150px; padding: 7px; border: 1.5px solid #e8c765; border-radius: 12px; background: #fffdfa; color: #142920; text-align: center; font: 800 16px/1.15 Arial, sans-serif; }
+  .office-qr img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: white; margin-top: 5px; }
+  @media(max-width: 1250px) { .office-qr { position: static; margin: 20px 14% 0 auto; } }
+  @media(max-width: 680px) { .office-qr { margin: 20px auto 0; } }
+</style>
+<style id="cos475-clock-styles">
+  #cos475-clock {
+    position: absolute;
+    top: 30px;
+    right: 18px;
+    width: clamp(230px, 22vw, 336px);
+    max-width: 100%;
+    container-type: inline-size;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: white;
+  }
+  #cos475-clock .deadline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0 1px 8px;
+    font-size: 15px;
+    font-size: 5.5cqi;
+  }
+  #cos475-clock .deadline strong { display: block; color: #b3dfcf; font-weight: 700; }
+  #cos475-clock time { display: block; font-size: .84em; color: #dedede; margin-top: 3px; }
+  #cos475-clock .days { font-size: .96em; white-space: nowrap; color: #dedede; }
+  #cos475-day-count { font-size: 1.95em; font-weight: 700; color: white; letter-spacing: -.04em; }
+  #cos475-clock .faces {
+    display: grid;
+    grid-template-columns: 1fr 1fr .41fr 1fr 1fr .41fr 1fr 1fr;
+    align-items: center;
+    gap: 1.15%;
+    padding: 3.4% 2.9%;
+    border-radius: 7px;
+    background: #030303;
+    font: 900 30px/1 "Arial Black", "Segoe UI", Arial, sans-serif;
+    font-size: 12.7cqi;
+    box-shadow: 0 1px 0 #ffffff12;
+  }
+  #cos475-clock .digit {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 13 / 16;
+    border-radius: 8%;
+    background: #161616;
+    perspective: 230px;
+    overflow: hidden;
+  }
+  #cos475-clock .digit::after {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    inset: calc(50% - .5px) 0 auto;
+    height: 1px;
+    background: rgba(0,0,0,.53);
+    box-shadow: 0 1px rgba(255,255,255,.07);
+  }
+  #cos475-clock .half {
+    position: absolute;
+    overflow: hidden;
+    height: 50%;
+    width: 100%;
+    left: 0;
+    backface-visibility: hidden;
+  }
+  #cos475-clock .upper { top: 0; background: #161616; transform-origin: center bottom; }
+  #cos475-clock .lower { bottom: 0; background: #181818; transform-origin: center top; }
+  #cos475-clock .half::before {
+    content: attr(data-digit);
+    display: grid;
+    place-items: center;
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 200%;
+    width: 100%;
+  }
+  #cos475-clock .lower::before { top: -100%; }
+  #cos475-clock .fall { z-index: 2; animation: cos475Fold .18s ease-in both; }
+  #cos475-clock .land { z-index: 3; animation: cos475Unfold .22s .18s ease-out both; }
+  @keyframes cos475Fold { from { transform: rotateX(0); } to { transform: rotateX(-90deg); filter: brightness(.45); } }
+  @keyframes cos475Unfold { from { transform: rotateX(90deg); filter: brightness(.55); } to { transform: rotateX(0); } }
+  #cos475-clock .colon { display: grid; justify-items: center; gap: .16em; }
+  #cos475-clock .colon::before, #cos475-clock .colon::after {
+    content: "";
+    width: .088em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d0d0d0;
+  }
+  #cos475-fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #cos475-clock.clock-below { position: static; margin: 0 0 20px auto; width: min(100%, 320px); }
+  @media (max-width: 1020px) {
+    #cos475-clock { position: static; margin: 0 auto 20px; width: min(100%, 320px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cos475-clock .fall { display: none; }
+    #cos475-clock .land { animation: none; }
+  }
+  @media print { #cos475-fireworks { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="cos475-fireworks" aria-hidden="true" hidden></canvas>
+<main>
+  <header>
+    <div class="course">COS 475 <span>/</span> Spring 2027 <span>/</span> Xinxing Wu</div>
+    <h1>GAME DESIGN AND DEVELOPMENT</h1>
+    <p class="intro">Choose a week. Press Space to advance through every slide or Shift + Space to go back.</p>
+    <aside id="cos475-clock" aria-labelledby="cos475-last-day" hidden>
+      <div class="deadline">
+        <div>
+          <strong id="cos475-last-day">Last Day of Classes</strong>
+          <time id="cos475-date" datetime="2027-04-30T00:00:00-04:00">Apr 30, 2027</time>
+        </div>
+        <span class="days" aria-hidden="true"><b id="cos475-day-count">0</b> <span id="cos475-day-unit">days</span></span>
+      </div>
+      <div id="cos475-remaining" role="timer" aria-live="off">
+        <div class="faces" aria-hidden="true">
+          <span class="digit"></span><span class="digit"></span><span class="colon"></span>
+          <span class="digit"></span><span class="digit"></span><span class="colon"></span>
+          <span class="digit"></span><span class="digit"></span>
+        </div>
+      </div>
+    </aside>
+  </header>
+  <nav class="weeks" aria-label="Course slides by week">
+    <div>
+      <div class="week"><strong>Weeks 01–02</strong><a href="Slides/lab1.html" target="_blank" rel="noopener noreferrer">Lab 1 - Game Rules and Scoring</a></div>
+      <div class="week"><strong>Weeks 03–04</strong><a href="Slides/lab2.html" target="_blank" rel="noopener noreferrer">Lab 2 - Movement and Controls</a></div>
+      <div class="week"><strong>Weeks 05–06</strong><a href="Slides/lab3.html" target="_blank" rel="noopener noreferrer">Lab 3 - Clues and Player Feedback</a></div>
+      <div class="week"><strong>Weeks 07–08</strong><a href="Slides/lab4.html" target="_blank" rel="noopener noreferrer">Lab 4 - Rule-Based AI</a></div>
+	  <div class="week"><strong>Weeks 9,11</strong><a href="Slides/lab5.html" target="_blank" rel="noopener noreferrer">Lab 5 - AI Prediction</a></div>
+    </div>
+    <div>
+      <div class="week"><strong>Week 10</strong><span class="no-class">Spring Break</span></div>
+      <div class="week"><strong>Weeks 12–13</strong><a href="Slides/lab6.html" target="_blank" rel="noopener noreferrer">Lab 6 - Generative AI</a></div>
+      <div class="week"><strong>Weeks 14–15</strong><a href="Slides/lab7.html" target="_blank" rel="noopener noreferrer">Lab 7 - Online Multiplayer</a></div>
+      <div class="week"><strong>Week 16</strong><a href="Slides/FinalProject.html" target="_blank" rel="noopener noreferrer">Final AI Project and Presentation</a></div>
+    </div>
+  </nav>
+  <footer>
+    <p><a href="COS475_Syllabus.html" target="_blank" rel="noopener noreferrer">Course Syllabus</a><span class="separator">/</span><a href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Google Apps Script</a></p>
+    <p>Start with Lab 1 in Week 1. Week 10 is Spring Break. Present your final project in Week 16.</p>
+  </footer>
+  <aside class="office-qr" aria-label="Office Time QR code">Office Time<img src="Slides/images/qr.png" alt="Office Time QR code"></aside>
+</main>
+<script id="cos475-clock-script">
+(() => {
+  'use strict';
+  const clock = document.getElementById('cos475-clock');
+  // Midnight in Frankfort, Kentucky, is 04:00 UTC on April 30, 2027.
+  const end = Date.parse(document.getElementById('cos475-date').dateTime);
+  const daysText = document.getElementById('cos475-day-count');
+  const unit = document.getElementById('cos475-day-unit');
+  const remaining = document.getElementById('cos475-remaining');
+  const digits = Array.from(clock.querySelectorAll('.digit'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let wake = 0, celebrating = false;
+
+  function half(kind, number) {
+    const surface = document.createElement('span');
+    surface.className = 'half ' + kind;
+    surface.dataset.digit = number;
+    return surface;
+  }
+
+  function flip(tile, value, animate) {
+    const old = tile.dataset.value;
+    if (old === value) return;
+    tile.dataset.value = value;
+    if (!animate || reduced.matches || old === undefined) {
+      tile.replaceChildren(half('upper', value), half('lower', value));
+    } else {
+      tile.replaceChildren(half('upper', value), half('lower', old),
+                           half('upper fall', old), half('lower land', value));
+    }
+  }
+
+  function tick(animate) {
+    clearTimeout(wake);
+    if (celebrating) return;
+    const ms = Math.max(0, end - Date.now());
+    const total = Math.ceil(ms / 1000);
+    const days = Math.floor(total / 86400);
+    const h = Math.floor(total / 3600) % 24;
+    const m = Math.floor(total / 60) % 60;
+    const s = total % 60;
+    daysText.textContent = String(days);
+    unit.textContent = days === 1 ? 'day' : 'days';
+    const time = [h, m, s].map(v => String(v).padStart(2, '0')).join('');
+    digits.forEach((tile, i) => flip(tile, time[i], animate));
+    remaining.setAttribute('aria-label', total === 0 ? 'Countdown complete' :
+      days + ' ' + unit.textContent + ', ' + h + ' hours, ' + m + ' minutes, ' + s + ' seconds remaining');
+    clock.hidden = false;
+    if (!ms) {
+      celebrating = true;
+      fireworks();
+    } else if (!document.hidden) {
+      wake = setTimeout(() => tick(true), ms % 1000 || 1000);
+    }
+  }
+
+  function fireworks() {
+    const sky = document.getElementById('cos475-fireworks');
+    const ctx = sky.getContext('2d');
+    if (!ctx) return;
+    sky.hidden = false;
+    const colors = ['#ffbf46', '#63dcff', '#ff687f', '#79ffd4', '#c79cff', '#ff99ed'];
+    let width, height, scale, nextLaunch, frameId = 0, lastTime = 0, hue = 0;
+    const rockets = [], sparks = [];
+    const random = (lo, hi) => lo + Math.random() * (hi - lo);
+    function sizeSky() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      scale = Math.min(1.35, Math.max(.46, Math.min(width, height) / 730));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sky.width = Math.round(width * dpr);
+      sky.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.globalCompositeOperation = 'lighter';
+    }
+    function burst(x, y, color) {
+      const count = width < 650 ? 50 : 86;
+      const speed = random(146, 223) * scale;
+      for (let i = 0; i < count; i++) {
+        const angle = (i + Math.random()) * Math.PI * 2 / count;
+        const radial = speed * (i % 4 ? random(.75, 1.08) : random(.23, .65));
+        sparks.push({x, y, vx: radial * Math.cos(angle), vy: radial * Math.sin(angle),
+          age: 0, life: random(1.05, 2.15), color: i % 7 ? color : '#ffe8af',
+          size: random(1.1, 2.6) * scale, phase: random(0, Math.PI * 2)});
+      }
+    }
+    function line(x, y, tx, ty, color, weight, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = weight;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+    }
+    function paint(dt, still) {
+      ctx.clearRect(0, 0, width, height);
+      nextLaunch -= dt;
+      if (!still && nextLaunch <= 0) {
+        const x = width * random(.12, .88);
+        rockets.push({x, start: x + random(-95, 95) * scale, y: height * random(.16,.62),
+          age: 0, life: random(.72,1.07), color: colors[hue++ % colors.length]});
+        nextLaunch = random(.56, .95);
+      }
+      for (let i = rockets.length - 1; i >= 0; --i) {
+        const r = rockets[i];
+        r.age += dt;
+        const t = Math.min(1, r.age / r.life);
+        const x = r.start + t * (r.x - r.start);
+        const y = r.y + (height - r.y) * (1 - t) ** 1.65;
+        const trail = Math.max(0, t - .035);
+        line(x, y, r.start + trail * (r.x - r.start),
+          r.y + (height - r.y) * (1 - trail) ** 1.65, r.color, 1.55 * scale, .65);
+        if (t === 1) {
+          burst(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+      const drag = Math.exp(-1.22 * dt);
+      for (let i = sparks.length - 1; i >= 0; --i) {
+        const p = sparks[i];
+        p.age += dt;
+        if (p.age >= p.life) { sparks.splice(i, 1); continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= drag;
+        p.vy = p.vy * drag + 76 * scale * dt;
+        const fade = 1 - p.age / p.life;
+        const intensity = fade * (.78 + .17 * Math.sin(p.phase + p.age * 10));
+        const tail = Math.min(p.age, still ? .12 : .048);
+        const tx = p.x - p.vx * tail, ty = p.y - p.vy * tail;
+        line(p.x, p.y, tx, ty, p.color, p.size * 3.4, intensity * .12);
+        line(p.x, p.y, tx, ty, p.color, p.size, intensity);
+      }
+    }
+    function frame(time) {
+      const dt = lastTime ? Math.min((time - lastTime) / 1000, .04) : 1 / 60;
+      lastTime = time;
+      paint(dt, false);
+      frameId = requestAnimationFrame(frame);
+    }
+    function start() {
+      cancelAnimationFrame(frameId);
+      if (document.hidden) return;
+      sizeSky();
+      rockets.length = sparks.length = 0;
+      lastTime = nextLaunch = 0;
+      burst(width * .22, height * .3, colors[0]);
+      burst(width * .77, height * .43, colors[1]);
+      if (reduced.matches) {
+        // Retain a still fireworks scene for visitors who limit motion.
+        burst(width * .53, height * .18, colors[4]);
+        paint(.45, true);
+      } else {
+        frameId = requestAnimationFrame(frame);
+      }
+    }
+    window.addEventListener('resize', start);
+    document.addEventListener('visibilitychange', start);
+    if (reduced.addEventListener) reduced.addEventListener('change', start);
+    else if (reduced.addListener) reduced.addListener(start);
+    start();
+  }
+  document.addEventListener('visibilitychange', () => tick(false));
+  window.addEventListener('pageshow', () => tick(false));
+  tick(false);
+
+  // The letter widths of the course heading depend on the available font.
+  function fitClock() {
+    const header = clock.parentElement;
+    const range = document.createRange();
+    let textRight = 0;
+    for (const item of header.querySelectorAll('.course, h1, .intro')) {
+      range.selectNodeContents(item);
+      textRight = Math.max(textRight, range.getBoundingClientRect().right);
+    }
+    const room = Math.floor(header.closest('main').getBoundingClientRect().right - textRight - 34);
+    const wide = window.innerWidth > 1020;
+    clock.classList.toggle('clock-below', wide && room < 230);
+    clock.style.maxWidth = wide && room >= 230 ? room + 'px' : '';
+  }
+  fitClock();
+  window.addEventListener('resize', fitClock);
+  if (document.fonts) document.fonts.ready.then(fitClock);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="COS 514  |  Week 04  |  Warehouse" description="Campus Café • Starter workflow. Configure the widgets and extend the canvas using the weekly lab guide.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="fact_sales.tab" position="(110, 95)" />
+		<node id="1" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="dates.tab" position="(110, 230)" />
+		<node id="2" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="sites.tab" position="(110, 365)" />
+		<node id="3" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="" version="" title="products.tab" position="(110, 500)" />
+		<node id="4" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="" version="" title="Data Table" position="(335, 95)" />
+		<node id="5" name="Merge Data" qualified_name="Orange.widgets.data.owmergedata.OWMergeData" project_name="" version="" title="Merge Data" position="(335, 275)" />
+		<node id="6" name="Pivot Table" qualified_name="Orange.widgets.data.owpivot.OWPivot" project_name="" version="" title="Pivot Table" position="(565, 275)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="4" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVyQAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwTZGF0YS9mYWN0X3NhbGVzLnRhYpSMBXRpdGxllGgIjAVzaGVldJRoCIwLZmls
+ZV9mb3JtYXSUTnVijAZzb3VyY2WUSwCMC19fdmVyc2lvbl9flEsCdS4=
+</properties>
+		<properties node_id="1" format="pickle">gASVxAAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwOZGF0YS9kYXRlcy50YWKUjAV0aXRsZZRoCIwFc2hlZXSUaAiMC2ZpbGVfZm9y
+bWF0lE51YowGc291cmNllEsAjAtfX3ZlcnNpb25fX5RLAnUu
+</properties>
+		<properties node_id="2" format="pickle">gASVxAAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwOZGF0YS9zaXRlcy50YWKUjAV0aXRsZZRoCIwFc2hlZXSUaAiMC2ZpbGVfZm9y
+bWF0lE51YowGc291cmNllEsAjAtfX3ZlcnNpb25fX5RLAnUu
+</properties>
+		<properties node_id="3" format="pickle">gASVxwAAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMAJSMBnByZWZpeJSMB2Jhc2VkaXKU
+jAdyZWxwYXRolIwRZGF0YS9wcm9kdWN0cy50YWKUjAV0aXRsZZRoCIwFc2hlZXSUaAiMC2ZpbGVf
+Zm9ybWF0lE51YowGc291cmNllEsAjAtfX3ZlcnNpb25fX5RLAnUu
+</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

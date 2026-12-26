@@ -1,0 +1,59 @@
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eaf2ff;
+    text-align: center;
+    padding: 50px 10px;
+}
+
+.game {
+    max-width: 400px;
+    margin: auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px #cccccc;
+}
+
+h1 {
+    color: #2563eb;
+}
+
+#clue {
+    background-color: #eef4ff;
+    padding: 20px;
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+input {
+    width: 80%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #aaaaaa;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 18px;
+    margin: 10px 3px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+#feedback {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#score {
+    font-weight: bold;
+    color: green;
+}

@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Guess the Word</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game">
+        <h1>💡 Guess the Word</h1>
+
+        <p id="round">Word: 1 / 3</p>
+        <p id="score">Score: 0</p>
+
+        <h3 id="clueType">Hard Clue</h3>
+        <p id="clue"></p>
+
+        <input type="text" id="guess"
+               placeholder="Enter your guess">
+
+        <button onclick="checkGuess()">
+            Submit Guess
+        </button>
+
+        <p id="feedback"></p>
+
+        <button id="nextButton"
+                onclick="nextWord()" hidden>
+            Next Word
+        </button>
+
+        <button onclick="restartGame()">
+            Restart
+        </button>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

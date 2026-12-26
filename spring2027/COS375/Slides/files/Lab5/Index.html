@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Rock, Paper, Scissors - AI Edition</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+
+    .game {
+      max-width: 650px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px #00000015;
+    }
+
+    button {
+      font-size: 20px;
+      padding: 15px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .score, .dashboard {
+      background: #eef2ff;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+    }
+
+    #result {
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .reset {
+      background: #64748b;
+      font-size: 16px;
+    }
+
+    .bar {
+      height: 20px;
+      background: #e2e8f0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>Rock, Paper, Scissors</h1>
+  <h2>🤖 AI Opponent</h2>
+
+  <p>Can you beat an AI that learns from you?</p>
+
+  <button onclick="play('Rock')">✊ Rock</button>
+  <button onclick="play('Paper')">✋ Paper</button>
+  <button onclick="play('Scissors')">✌️ Scissors</button>
+
+  <h2 id="playerMove">Player: ?</h2>
+  <h2 id="computerMove">AI: ?</h2>
+
+  <p id="prediction">AI Prediction: ?</p>
+  <p id="result">Let's play!</p>
+
+  <div class="score">
+    Player: <span id="playerScore">0</span>
+    |
+    AI: <span id="computerScore">0</span>
+    |
+    Ties: <span id="tieScore">0</span>
+  </div>
+
+  <div class="dashboard">
+
+    <h3>AI Learning Dashboard</h3>
+
+    <p>Rock: <span id="rockCount">0</span></p>
+    <div class="bar">
+      <div class="fill" id="rockBar"></div>
+    </div>
+
+    <p>Paper: <span id="paperCount">0</span></p>
+    <div class="bar">
+      <div class="fill" id="paperBar"></div>
+    </div>
+
+    <p>Scissors: <span id="scissorsCount">0</span></p>
+    <div class="bar">
+      <div class="fill" id="scissorsBar"></div>
+    </div>
+
+    <p>Total rounds: <span id="rounds">0</span></p>
+
+    <p>AI win rate: <span id="winRate">0%</span></p>
+
+  </div>
+
+  <br>
+
+  <button class="reset" onclick="resetGame()">
+    Reset Game
+  </button>
+
+</div>
+
+<script>
+
+  const moves = ["Rock", "Paper", "Scissors"];
+
+  let playerHistory = [];
+
+  let playerScore = 0;
+  let computerScore = 0;
+  let tieScore = 0;
+
+  // Count historical player moves
+  function countMoves(history) {
+
+    let counts = {
+      Rock: 0,
+      Paper: 0,
+      Scissors: 0
+    };
+
+    for (let move of history) {
+      counts[move]++;
+    }
+
+    return counts;
+  }
+
+  // Predict the player's next move
+  function predictMove(history) {
+
+    if (history.length === 0) {
+      return null;
+    }
+
+    let counts = countMoves(history);
+
+    let maxCount = Math.max(
+      counts.Rock,
+      counts.Paper,
+      counts.Scissors
+    );
+
+    let candidates = moves.filter(
+      move => counts[move] === maxCount
+    );
+
+    return candidates[
+      Math.floor(Math.random() * candidates.length)
+    ];
+  }
+
+  // Select a move that beats the prediction
+  function getCounterMove(prediction) {
+
+    if (prediction === "Rock") {
+      return "Paper";
+    }
+
+    if (prediction === "Paper") {
+      return "Scissors";
+    }
+
+    if (prediction === "Scissors") {
+      return "Rock";
+    }
+
+    return moves[Math.floor(Math.random() * 3)];
+  }
+
+  // Play one round
+  function play(player) {
+
+    // Step 1: Predict using previous moves only
+    let prediction = predictMove(playerHistory);
+
+    // Step 2: Make an AI decision
+    let computer = getCounterMove(prediction);
+
+    // Step 3: Determine the winner
+    let result = "";
+
+    if (player === computer) {
+
+      result = "It's a tie!";
+      tieScore++;
+
+    } else if (
+      (player === "Rock" && computer === "Scissors") ||
+      (player === "Paper" && computer === "Rock") ||
+      (player === "Scissors" && computer === "Paper")
+    ) {
+
+      result = "You win!";
+      playerScore++;
+
+    } else {
+
+      result = "AI wins!";
+      computerScore++;
+
+    }
+
+    // Step 4: Learn from the current move
+    playerHistory.push(player);
+
+    // Step 5: Display results
+    document.getElementById("playerMove").textContent =
+      "Player: " + player;
+
+    document.getElementById("computerMove").textContent =
+      "AI: " + computer;
+
+    document.getElementById("prediction").textContent =
+      "AI Prediction: " + (prediction || "No data yet");
+
+    document.getElementById("result").textContent =
+      result;
+
+    updateDashboard();
+  }
+
+  // Update scores and learning dashboard
+  function updateDashboard() {
+
+    let counts = countMoves(playerHistory);
+    let total = playerHistory.length;
+
+    document.getElementById("playerScore").textContent =
+      playerScore;
+
+    document.getElementById("computerScore").textContent =
+      computerScore;
+
+    document.getElementById("tieScore").textContent =
+      tieScore;
+
+    document.getElementById("rockCount").textContent =
+      counts.Rock;
+
+    document.getElementById("paperCount").textContent =
+      counts.Paper;
+
+    document.getElementById("scissorsCount").textContent =
+      counts.Scissors;
+
+    document.getElementById("rounds").textContent =
+      total;
+
+    let denominator = total || 1;
+
+    document.getElementById("rockBar").style.width =
+      (counts.Rock / denominator * 100) + "%";
+
+    document.getElementById("paperBar").style.width =
+      (counts.Paper / denominator * 100) + "%";
+
+    document.getElementById("scissorsBar").style.width =
+      (counts.Scissors / denominator * 100) + "%";
+
+    document.getElementById("winRate").textContent =
+      (computerScore / denominator * 100).toFixed(1) + "%";
+  }
+
+  // Reset scores and AI memory
+  function resetGame() {
+
+    playerHistory = [];
+
+    playerScore = 0;
+    computerScore = 0;
+    tieScore = 0;
+
+    document.getElementById("playerMove").textContent =
+      "Player: ?";
+
+    document.getElementById("computerMove").textContent =
+      "AI: ?";
+
+    document.getElementById("prediction").textContent =
+      "AI Prediction: ?";
+
+    document.getElementById("result").textContent =
+      "Let's play!";
+
+    updateDashboard();
+  }
+
+</script>
+
+</body>
+</html>

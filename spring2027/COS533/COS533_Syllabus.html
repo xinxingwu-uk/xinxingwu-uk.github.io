@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Syllabus of COS 533</title>
+  <link rel="stylesheet" href="styles.css" />
+  
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/syllabus/styles.css">
+	<!--<link rel="stylesheet" href="styles.css" />-->
+	
+	<style>
+		.wiggle{display:inline-block;text-decoration:none;}
+		.wiggle{animation:wiggle 1.6s ease-in-out infinite}
+		@keyframes wiggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+		
+
+    /* add for embedding: Compact layout used only inside the small Safari panel. */
+    body.panel-embed {
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-x: hidden !important;
+      font-size: 11px !important;
+    }
+
+    body.panel-embed,
+    body.panel-embed * {
+      box-sizing: border-box !important;
+    }
+
+    body.panel-embed .page {
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    body.panel-embed .hero,
+    body.panel-embed .content,
+    body.panel-embed .footer {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 9px !important;
+    }
+
+    body.panel-embed .hero-top,
+    body.panel-embed .course-block,
+    body.panel-embed .info-grid,
+    body.panel-embed .two-col {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    body.panel-embed .right-top,
+    body.panel-embed .brand,
+    body.panel-embed .course-meta,
+    body.panel-embed .card,
+    body.panel-embed .mini-card,
+    body.panel-embed .section,
+    body.panel-embed .note,
+    body.panel-embed .urgent,
+    body.panel-embed .form,
+    body.panel-embed .sig-pad {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    body.panel-embed .right-top {
+      position: static !important;
+      margin-top: 7px !important;
+      transform: none !important;
+    }
+
+    body.panel-embed .doc-mark,
+    body.panel-embed .theme-bar {
+      position: static !important;
+      transform: none !important;
+    }
+
+    body.panel-embed .brand-uni h2 {
+      margin: 0 0 5px !important;
+      font-size: 20px !important;
+      line-height: 1.15 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    body.panel-embed .brand-line {
+      font-size: 11px !important;
+      line-height: 1.35 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    body.panel-embed .doc-mark,
+    body.panel-embed .theme-bar {
+      display: flex !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    body.panel-embed .theme-bar {
+      margin-top: 5px !important;
+    }
+
+    body.panel-embed .theme-select {
+      width: auto !important;
+      max-width: 145px !important;
+      min-width: 0 !important;
+      padding: 4px !important;
+      font-size: 10px !important;
+    }
+
+    body.panel-embed .pill,
+    body.panel-embed .tag {
+      font-size: 9px !important;
+      padding: 2px 5px !important;
+    }
+
+    body.panel-embed .course-block {
+      margin-top: 9px !important;
+    }
+
+    body.panel-embed .course-meta {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: baseline !important;
+      gap: 4px !important;
+      margin: 4px 0 !important;
+    }
+
+    body.panel-embed .kicker,
+    body.panel-embed .course-code,
+    body.panel-embed .credits {
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    body.panel-embed .card,
+    body.panel-embed .mini-card,
+    body.panel-embed .section {
+      margin: 7px 0 !important;
+      padding: 9px !important;
+      border-radius: 10px !important;
+    }
+
+    body.panel-embed h1 {
+      font-size: 17px !important;
+      line-height: 1.2 !important;
+    }
+
+    body.panel-embed h2,
+    body.panel-embed .card-title {
+      font-size: 14px !important;
+      line-height: 1.25 !important;
+    }
+
+    body.panel-embed h3,
+    body.panel-embed .subhead,
+    body.panel-embed .mini-title {
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+    }
+
+    body.panel-embed p,
+    body.panel-embed li,
+    body.panel-embed dt,
+    body.panel-embed dd,
+    body.panel-embed label,
+    body.panel-embed input,
+    body.panel-embed button,
+    body.panel-embed a,
+    body.panel-embed span,
+    body.panel-embed div {
+      max-width: 100% !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    body.panel-embed p,
+    body.panel-embed li,
+    body.panel-embed dt,
+    body.panel-embed dd,
+    body.panel-embed label,
+    body.panel-embed input,
+    body.panel-embed button {
+      font-size: 10px !important;
+      line-height: 1.4 !important;
+    }
+
+    body.panel-embed .dl .row,
+    body.panel-embed .form-row {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    body.panel-embed .dl dt,
+    body.panel-embed .dl dd,
+    body.panel-embed .form-row label,
+    body.panel-embed .form-row input {
+      width: 100% !important;
+      margin: 2px 0 !important;
+    }
+
+    body.panel-embed .toc {
+      display: none !important;
+    }
+
+    body.panel-embed .table-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body.panel-embed table {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+      font-size: 8px !important;
+    }
+
+    body.panel-embed th,
+    body.panel-embed td {
+      width: auto !important;
+      padding: 3px !important;
+      font-size: 8px !important;
+      line-height: 1.25 !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    body.panel-embed img,
+    body.panel-embed canvas {
+      max-width: 100% !important;
+      height: auto;
+    }
+
+    body.panel-embed .actions,
+    body.panel-embed .sig-actions {
+      flex-wrap: wrap !important;
+    }
+
+</style>
+	
+</head>
+
+<body data-theme="liquidglass">
+<!--add for embedding-->
+  <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "panel") {
+      document.body.classList.add("panel-embed");
+    }
+  </script>
+
+  <img id="printWatermark" class="print-watermark" alt="" aria-hidden="true" />
+
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-line brand-uni"><h2>Kentucky State University</h2></div>
+          <div class="brand-line">College of Business, Engineering and Technology </div>
+          <div class="brand-line">School of Mathematics and Computer Science</div>
+        </div>
+
+        <div class="right-top">
+          <div class="doc-mark">
+            <span class="pill">SYLLABUS</span>
+            <span class="pill pill-soft">Spring 2027</span>
+          </div>
+
+          <div class="theme-bar no-print" aria-label="Theme selector">
+            <span class="theme-label">Theme</span>
+            <select id="themeSelect" class="theme-select">
+              <option value="aurora">Aurora</option>
+              <option value="classic">Classic Paper</option>
+              <option value="dark">Midnight Dark</option>
+              <option value="liquidglass" selected>Liquid Glass (Mint)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="course-block">
+        <div class="course-meta">
+          <div class="kicker">Course:</div>
+          <div class="course-code">COS 533</div>
+        </div>
+		
+        <div class="course-meta">
+          <div class="kicker">Course Title:</div>
+          <div class="course-code">Cryptography Algorithms <span class="credits">(3 credit hours)</span></div>
+        </div>
+      </div>
+
+	  <hr style="border:0; border-top:2px solid #a7f3d0;">
+
+      <div class="info-grid">
+        <section class="card">
+          <h2 class="card-title">Instructor</h2>
+          <dl class="dl">
+            <div class="row">
+              <dt>Professor</dt>
+              <dd><span style="font-family:'Segoe Script','Bradley Hand','Brush Script MT','Lucida Handwriting','Apple Chancery','Snell Roundhand','Comic Sans MS',cursive;font-size:22px;font-weight:800;letter-spacing:0.2px;transform:rotate(-3deg) skewX(-6deg);display:inline-block;text-shadow:0.6px 0.6px 0 rgba(0,0,0,.18),-0.3px -0.3px 0 rgba(0,0,0,.08);filter:contrast(1.08) saturate(1.2);">Xinxing Wu</span></dd>
+            </div>
+            <div class="row">
+              <dt>Office</dt>
+              <dd>Hathaway Hall 307</dd>
+            </div>
+            <div class="row">
+              <dt>Office Phone</dt>
+              <dd>502-597-6721</dd>
+            </div>
+            <div class="row">
+              <dt>Email</dt>
+              <dd><a href="mailto:xinxing.wu@kysu.edu">xinxing.wu@kysu.edu</a>(Best way to reach out)</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Course Details</h2>
+          <dl class="dl">
+            <div class="row">
+              <dt>Semester</dt>
+              <dd>Spring 2027</dd>
+            </div>
+            <div class="row">
+              <dt>Class Time</dt>
+              <dd>11:00 AM - 12:15 PM (Mon/Wed)</dd>
+            </div>
+            <div class="row">
+              <dt>Classroom</dt>
+              <dd>Posted on Canvas or See <a class="wiggle" href="https://xinxingwu-ksu.github.io/schedule/wu.html" target="_blank">Link</a></dd>
+            </div>
+            <div class="row">
+              <dt>Office Hours</dt>
+              <dd> <a class="wiggle" href="https://xinxingwu-ksu.github.io/schedule/wu.html" target="_blank">Posted on Office Door</a>
+ <span class="muted">or by Appointment</span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <nav class="toc toc-hidden no-print" aria-label="Syllabus sections">
+        <a href="#catalog">University Catalogue Description</a>
+        <a href="#objectives">Course Objectives</a>
+        <a href="#outcomes">Learning Outcomes</a>
+        <a href="#texts">Required Texts</a>
+        <a href="#schedule">Topic Outline / Schedule</a>
+        <a href="#ack">Student Acknowledgement Form</a>
+      </nav>
+    </header>
+
+    <main class="content">
+      <section class="section reveal" id="catalog">
+        <h2>University Catalogue Description</h2>
+        <p>Students are introduced to the area of cryptography. This course covers intermediate concepts of cryptography, communication channels, encryption, attacks and others.</p>
+      </section>
+
+      <section class="section reveal" id="objectives">
+        <h2>Course Objectives</h2>
+        <p>Students study how cryptographic algorithms protect messages, authenticate their source and detect changes. They implement and test classical ciphers, key agreement, digital signatures and message authentication in browser labs. They also evaluate AI predictions, review AI-generated code and proofs, and investigate how a system can use aggregate data while limiting what it reveals about individuals.</p>
+      </section>
+	  
+       <section class="section reveal" id="outcomes">
+        <h2>Learning Outcomes</h2>
+
+        <h3 class="subhead">The following list are the Master in Computer Science program outcomes: </h3>
+        <ol class="alpha">
+          <li><span>Ability to apply reasoning, problem solving, technical skills, and discipline tools to solve a problem or issue with minimal guidance.</span></li>
+          <li><span>Ability to communicate theories, concepts and results to a technical audience in the form of a technical report and/or an oral presentation to a review committee.</span></li>
+          <li><span>Ability to participate and collaborate in a team environment to accomplish a common goal. </span></li>
+          <li><span>Apply computer science theory and software development fundamentals to produce computing-based solutions. </span></li>
+        </ol>
+
+        <div class="note">
+          <div class="note-title">Competency Levels</div>
+		  <h3 class="subhead">The following list are the student learning outcomes for this course and how they are mapped to the overall program outcomes mentioned above, along with their level of competency. The competency levels are:  </h3>
+          <div class="note-body">
+            <span class="tag">I</span> Introduced
+            <span class="tag">R</span> Reinforced
+            <span class="tag">M</span> Mastered
+          </div>
+        </div>
+
+        <h3 class="subhead">Upon completion of this course, students will be able to:</h3>
+        <ul class="bullets">
+          <li><span>Explain how encryption, digital signatures, and message authentication codes protect information in different ways. <span class="tag">I</span> (1)</span></li>
+          <li><span>Work in a team to design, implement, test, and present a Python solution to a cryptography problem. <span class="tag">M</span> (1,2,3,4)</span></li>
+          <li><span>Analyze ciphers using modular arithmetic, number theory, and matrix algebra. Compare algorithm efficiency using Big O notation. <span class="tag">R</span> (1,4)</span></li>
+          <li><span>Prove that an algorithm works under stated assumptions, verify the proof in Lean 4, and distinguish correctness from security. <span class="tag">R</span> (1,2,4)</span></li>
+          <li><span>Evaluate machine learning models on simulated cryptographic data and explain how biased samples or misleading accuracy scores can affect the results. <span class="tag">I</span> (1,4)</span></li>
+          <li><span>Evaluate AI-generated code and proofs using test cases, counterexamples and mathematical reasoning. <span class="tag">R</span> (1,4)</span></li>
+          <li><span>Compare methods for protecting private data in AI applications and explain how an organization can prepare for post-quantum cryptography. <span class="tag">I</span> (1,2,4)</span></li>
+        </ul>
+
+		<!--
+        <p class="callout">
+          <strong>Note:</strong> <span> The instructor reserves the right to make changes. </span>
+        </p>
+		-->
+      </section>
+
+
+      <section class="section reveal" id=" Thoro10">
+        <h2>Hallmark Assignment - 10 Essential Skills</h2>
+		<ol class="alpha">
+			<li style="color:#8a8f98;opacity:0.75;">Communicate Effectively.</li>
+			<li> ✅ Think critically to solve problems and create new ideas and solutions.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Apply quantitative reasoning skills to analyze and solve numerical problems.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Interact effectively with people from different backgrounds.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Adapt to changing circumstances while leading and supporting others.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Perform professionally.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Engage in civic life to improve society.</li>
+			<li style="color:#8a8f98;opacity:0.75;"> Collaborate and work in teams.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Apply academic knowledge, skills, and abilities.</li>
+			<li style="color:#8a8f98;opacity:0.75;">Use information for decision making.</li>
+		</ol>
+		
+		<hr>
+		 <span style="background:#1e5bff;color:#fff;padding:2px 6px;border-radius:6px;">Hallmark Assignment</span> - <span style="background:darkgreen;color:#fff;padding:2px 6px;border-radius:6px;">Final Project</span>: Class Project Extension/Improvement and Demo Presentation
+		 
+		 <ul class="alpha">
+		    <li>CPE Essential Skills #2 will be assessed using the <b>AACU VALUE Rubric: Problem Solving (Thoro 10)</b> Rubric.</li>
+			<li>Thoro10 Essential Skills: 2. Think critically to solve problems and create new ideas and solutions.
+					<ul><li>Through this project, students will practice critical thinking by questioning assumptions, analyzing information, and making informed decisions. They will also apply creative thinking by combining ideas in new ways and designing original solutions to real-world challenges.</li></ul>
+			</li>
+			<!--<li><b>Hallmark assignment</b> in Canvas: <a href="https://kysu.instructure.com/courses/7060/assignments/146955" target="_blank" style="color:blue;"><b>Link</b></a></li>-->
+		 </ul>
+      </section>
+
+
+
+      <section class="section reveal" id="texts">
+        <h2>Required Texts</h2>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h3 class="mini-title">Required Course Materials</h3>
+            <div>No textbook purchase is required. Canvas provides weekly slides, readings, lab guides and starter files.</div>
+            <p>Use a current desktop browser and a plain text editor. Each lab includes its own HTML interface and JavaScript starter. Download and open the HTML file on your computer to run the lab.</em></a>.</p>
+          </div>
+
+          <div class="mini-card">
+            <h3 class="mini-title">Optional Textbook</h3>
+            <div><a href="https://link.springer.com/book/10.1007/978-3-662-67443-7" target="_blank" rel="noopener noreferrer"><em>Modern Cryptography: From RSA to Zero-Knowledge and Beyond</em></a><br />
+              Albrecht Beutelspacher, Jörg Schwenk, and Klaus-Dieter Wolfenstetter<br />
+              1st edition, Springer, 2026<br />
+              Print ISBN 978-3-662-67442-0<br />
+              eBook ISBN 978-3-662-67443-7
+            </div>
+          </div>
+        </div>
+      </section>
+	  
+      <section class="section reveal print-break" id="schedule">
+        <h2>Course Calendar/Schedule</h2>
+        <p class="muted small"><span>The course schedule is tentative and may be adjusted based on practical class needs. 😀 The instructor reserves the right to make changes or impose additional requirements as necessary.</span></p>
+
+        <p><strong>In-class practice.</strong> We will work through a related example before each lab. Practice includes tracing algorithms, testing results and writing short mathematical arguments.</p>
+        <p><strong>Weekly labs.</strong> Download the starter, complete the indicated step or steps in the JavaScript model and choose <strong>Upload model</strong>. The lab runs the examples automatically. Try your own input, explain what happened and save the report. Submit the model and the report together as <strong>one Canvas assignment</strong>. Include a written argument or proof when the lab asks for one.</p>
+
+        <div class="table-wrap" role="region" aria-label="Course schedule table" tabindex="0">
+          <table class="tbl">
+            <thead>
+              <tr><th scope="col" style="width:7%;">Week</th><th scope="col" style="width:24%;">Topic</th><th scope="col" style="width:36%;">In-Class Example</th><th scope="col">Assignment or Exam</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>Classical Ciphers and One-Time Pads</strong></td>
+                <td>Introduce the course and acknowledge the syllabus. Shift a letter around the alphabet, compare Caesar and Vigenère, and try XOR with a short, single-use random pad.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 1: Campus clue hunt</mark></b><br />Complete one line to reveal a pickup location. Encode a clue for a classmate and check that it decodes correctly; <br><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Syllabus acknowledgement</mark></b></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><strong>Hill Cipher and Matrix Algebra</strong></td>
+                <td>Compare two keypad matrices modulo 26. Decide which matrix permits unique decoding.	</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 2: Two-letter luggage tags</mark></b><br />Decode a two-letter tag with the supplied inverse, re-encode it and test a matrix without an inverse.</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><strong>Number Theory and Algorithm Efficiency</strong></td>
+                <td>Trace a locker dial by hand. Count trial positions and divisions in the extended Euclidean algorithm.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 3: The locker dial</mark></b><br />Find the modular inverse on two dials, compare operation counts and explain when no inverse exists.</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><strong>Key Agreement and Elliptic Curves</strong></td>
+                <td>Trace Diffie–Hellman and discuss the roles of public keys, private keys and peer authentication. Compare the exchange with elliptic-curve key agreement.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 4: Pair two devices</mark></b><br />Use temporary P-256 keys for two devices, swap their roles and compare a run with a third device.</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><strong>RSA and Digital Signatures</strong></td>
+                <td>Discuss RSA correctness and trace how a small change to the signed bytes affects verification.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 5: Sign a room change</mark></b><br />Sign a room notice with RSA-PSS. Compare the original with a changed room number and a trailing space.</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><strong>Hashes and Message Authentication Codes</strong></td>
+                <td>Compare hashes and authentication tags. Discuss collisions and why a second presentation of a valid message needs a separate check.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 6: One voucher, one lunch</mark></b><br />Verify an HMAC tag on two messages. Compare the decision for a repeat scan with and without a record of used IDs.</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><strong>AI and Cipher Classification</strong></td>
+               <td>Compare a frozen rule on original and length-matched worksheets. Ask which feature the rule actually uses.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 7: A suspiciously good score</mark></b><br />Calculate accuracy and recall for each class on original, length-matched and reversed-label samples.</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><strong>Midterm Review and Exam</strong></td>
+                <td>Review Weeks 1–7 with sample calculations, proofs, and Python problems.</td>
+                <td><b><mark style="background:#FED7AA; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Midterm Exam</mark></b><br />No lab this week.</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td><strong>AI and Historical Records</strong></td>
+                <td>Rank candidate words using supplied language-model scores and check them against surviving letters in a museum record.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 8: The museum label</mark></b><br />Compare the highest score with the best compatible word. Include a record for which every candidate fails.</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><strong>Spring Break</strong></td>
+                <td>No classes.</td>
+                <td></td>
+              </tr>	
+              <tr>
+                <td>11</td>
+                <td><strong>Machine Learning and Timing Data</strong></td>
+                <td>Plot two groups of synthetic wait times and compare the decisions of a frozen nearest-center classifier.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 9: Which pickup line?</mark></b><br />Measure accuracy, errors and ties at two noise radii. Repeat with equal centers.</td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td><strong>Anomaly Detection in Traffic</strong></td>
+                <td>Compare missed incidents, false alarms and their costs across traffic alert thresholds.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 10: Campus Wi-Fi alerts</mark></b><br />Calculate false alarms, missed incidents and total cost at two thresholds. Change the cost of a miss and recommend a threshold.</td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td><strong>AI-Assisted Cryptographic Code Review</strong></td>
+                <td>Trace two ticket rules. One records an ID before authentication and the other waits until the ticket is accepted.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 11: One ticket, one entry</mark></b><br />Compare an AI suggestion with the intended rule on invalid, valid and repeated ticket scans. Explain the first disagreement.</td>
+              </tr>
+              <tr>
+                <td>14</td>
+                <td><strong>AI-Generated Proofs</strong></td>
+                <td>Review a proposed proof about doubling modulo 26. Give a counterexample and identify the missing domain restriction.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 12: Can two badges match?</mark></b><br />Find a repeated label for tripling modulo 15. Restrict the domain to 0 through 4 and write a short proof of the corrected claim.</td>
+              </tr>
+              <tr>
+                <td>15</td>
+                <td><strong>Privacy-Preserving AI</strong></td>
+                <td>Compare raw and masked residence-hall counts for an AI planning system. Trace pairwise mask cancellation and participant dropout.</td>
+                <td><b><mark style="background:#a7f3d0; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Lab 13: Count votes across residence halls</mark></b><br />Add masked reports, verify the complete total and withhold the result if a hall drops out. Explain the limits of this simulation.</td>
+              </tr>
+              <tr>
+                <td>16</td>
+                <td><strong>Final Project and Presentation</strong></td>
+                <td><span style="background:#1e5bff;color:#fff;padding:2px 6px;border-radius:6px;">Hallmark Assignment</span></td>
+                <td><b><mark style="background:#DDD6FE; color:#000; padding:0 6px; border-radius:4px; font-style:normal; white-space:normal;">Final Project</mark></b><br />Submit the project and report. Present a live demo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead" style="margin-top:14px;">Evaluation Procedures</h3>
+        <div class="table-wrap" role="region" aria-label="Evaluation procedures table" tabindex="0">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Course Item</th>
+                <th scope="col" style="width:120px;">Total Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Weekly Labs</strong> (13 × 4 points)<br />Each lab receives one grade for the Python work, written mathematical proofs, and Lean 4 exercises.</td><td>52</td></tr>
+              <tr><td>Syllabus Acknowledgement</td><td>4</td></tr>
+			  <tr><td>Midterm Exam</td><td>10</td></tr>
+			  <tr><td>Attendance</td><td>20</td></tr>
+              <tr><td>Final Project and Live Demo</td><td>8</td></tr>
+              <tr><td>Final Project Presentation</td><td>6</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td><strong>Total Points</strong></td><td><strong>100</strong></td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h3 class="subhead" style="margin-top:14px;">Grading Scale</h3>
+		 <p class="muted small"><span>This grading scale outlines how final grades are determined based on the total points earned in the course. Each letter grade corresponds to a specific range of percentages or points.</span></p>
+        <div class="table-wrap" role="region" aria-label="Grading scale table" tabindex="0">
+          <table class="tbl">
+            <thead>
+              <tr><th style="width:90px;">Grade</th><th>Points</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>A</strong></td><td>&ge; 90</td></tr>
+              <tr><td><strong>B</strong></td><td>80 – 89</td></tr>
+              <tr><td><strong>C</strong></td><td>70 – 79</td></tr>
+              <tr><td><strong>D</strong></td><td>60 – 69</td></tr>
+              <tr><td><strong>F</strong></td><td>below 60</td></tr>
+            </tbody>
+          </table>
+        </div>
+		
+       <p class="muted small"><b>Note 1:</b> Artificial Intelligence (AI) Tool Usage - If you use any AI tool at any point in your work, you must clearly and fully disclose its use in your assignment, report, project submission, or any other deliverable. Your disclosure must be specific and detailed, including 📢
+		<ul class="muted small">
+		<li>Where AI was used (e.g., summarizing readings, generating ideas, code assistance, debugging, data analysis, data visualization, outlining, editing). </li>
+		
+		<li>What tool(s) were used (tool name and, when available, version/model, plus platform/app). </li>
+		
+		<li>Why you chose to use the tool (e.g., brainstorming, translation, grammar checking, accelerating coding, improving clarity).</li>
+		
+		<li>How you used the output (e.g., modified/edited, cited/quoted, directly included, used only as a reference, used to compare against your own work). </li>
+				
+		<li>Other details as needed. 😊 The instructor reserves the right to impose additional disclosure requirements as necessary.</li>
+		</ul>
+		<span class="muted small">🚨Important: Failure to disclose AI use—or presenting AI-generated work as entirely your own without clear clarification—may be considered a violation of academic integrity. </span> </p>
+		
+		<p class="muted small"><b>Note 2: Responsible and Legal Use</b>
+		<ul class="muted small">
+		<li>Some software, tools, and programs used in this course may involve privacy, security, ethical, or legal risks if they are misused. Students are expected to use all course technologies responsibly, ethically, and in compliance with applicable laws, university policies, and course instructions.</li>
+		<li>All materials, demonstrations, and activities are provided for educational purposes only. Do not use them to access systems without permission, harm others, violate privacy, disrupt services, or engage in any unauthorized or illegal activity. You are responsible for how you use the knowledge and tools introduced in this course.</li>
+		<li>The materials provided on Canvas are intended for educational use only. Please do not share, upload, or distribute these materials on the internet or to others outside this course.</li>
+		</ul>		
+		</p>
+		
+		<p class="muted small"><b>Note 3</b>
+		<ul class="muted small">
+		<li>The instructor reserves the right to adjust the percentages/pts based on the number of assignments and quizzes, and other factors.</li>
+		</ul>		
+		</p>
+		
+      </section>
+	  
+      <section class="section reveal" id="catalog">
+	    <h1>Course Specific Requirements, Expectations, Policies </h1>
+	    <h2>Class Attendance</h2>
+		
+		<p>Students are expected to attend the entire period of each class throughout the semester. The university attendance policy is described in the <a href="https://www.kysu.edu/student-affairs/student-handbook.php" style="color: blue;" target="_blank">Kentucky State University Student Handbook</a>. Students with service-related absences (military, on or off campus representation of the University, jury-duty) and excused absences (documented illness, documented illness or death of immediate family, court appearances, or university sponsored events/trips) should request that an absence be excused, please complete the <a href="https://cm.maxient.com/reportingform.php?KentuckyStateUniv&layout_id=17" style="color: blue;" target="_blank">official excuse verification form</a> or file documentation with the Dean of Student Leadership, Conduct, and Health in the Office of Student Engagement and Campus Life, housed in the Hill Student Center, Office 334. </p>
+
+
+		<p style="color: red;"><b>Unexcused absences</b>: To help maintain a smooth learning environment, students who arrive more than five (5) minutes late to start of class AND OR leaving class early will be marked as ‘Absent’ (Note: 5 minutes after class starts the door will be closed and locked). Each three (3) unexcused absences will be a drop in a letter grade for the course. If you have any form of note or excuse IT must be submitted to Student Services for review and dispersion! <span style="color: green;"><strong>Instructors do not have the authority to grant excused absences.</strong></span> No exceptions!</p>
+		<!--
+		<b>Note</b>: If this is an in-seat course, you have at most <span style="color: red;">3</span> times to use Teams to attend for a 16-week course, and if so, the attendance status will be unmarked (In Canvas, it has four statuses: present, absent, late, unmarked) with a "By Teams" badge. 
+		-->
+
+		<!--<p>To help maintain a smooth learning environment, students who arrive more than <b>5</b> minutes after the scheduled start time will be marked Late. Students who arrive more than <b>10</b> minutes after the scheduled start time will be marked Absent, even if they stay for the remainder of the class. If you anticipate being late, please notify the instructor in advance whenever possible. </p>-->
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		<!--
+		<h2>Class Participation</h2>
+		
+		<p>You participate in class by attending and being present by contributing to the class discussions and activities. You lose participation points as follows: 
+		
+		    <ul>
+			<li> Absences: If a course meets 1 time a week, you can have 1 unexcused absence during the semester, then each additional absence can result in a final letter grade drop. If a course meets 2 times a week, you can have 2 unexcused absences during the semester, then each additional absence can result in a final letter grade drop. If a course meets 3 times a week, you can have 3 unexcused absences during the semester, then each additional absence can result in a final letter grade drop. </li>
+			<li> Tardiness: You can be late two times during a semester, then additional tardiness may result in a final grade letter drop.</li>  
+			<li> Inappropriate behavior, including texting or sleeping during class may result in an unexcused absence. </li>  
+			</ul></p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+		-->
+		
+		<h2>Cell Phone Policy</h2>
+		
+		<p>To create a focused and respectful learning environment, all cell phones, PDAs, beepers, and similar electronic devices must be turned off and put away during class. Texting is not permitted at any time during class. Failure to follow this policy will result in an <b>unexcused absence</b> for that day.</p>
+		
+		<p>Headphones, earbuds, and music-playing devices may not be worn or used during class. During exams, no cell phones may be on desks or visible at any time; the presence of a cell phone during a test will result in a zero for that exam. </p>
+		
+
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Assignments</h2>
+		
+		<p>Classwork and homework may be assigned and may serve as the basis for in-class discussions. To support meaningful learning, students are expected to come to class prepared and engaged, with the goal of developing a thorough understanding of the course material. A due date will be provided on Canvas or announced in class for each weekly homework assignment. All assignments are due by the end of the day on the posted due date. Please pay close attention to assignment and exam deadlines. In general, deadlines will not be extended, and late submissions are not accepted. </p>
+		
+		<p> Generally, <span style="color: red;"><b>assignments are required to be submitted to Canvas. Do not use KSU email to email/submit your work.</b></span></p>
+		
+		Each week, typically on Saturday or Sunday, the instructor will review and grade submitted work and send students a message with an update. Students can quickly check grades and feedback by clicking Grades in the left-hand menu in Canvas. If work is submitted or resubmitted after the instructor sends the weekly grading message, it will normally be reviewed during the next Saturday or Sunday grading period.
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		<h2>Excused Absences</h2>
+		
+		<p>For any excused absence, all make-up assignments must be completed within one week.</p>
+		 
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+		
+		<h2>Student Responsibilities</h2>
+		
+		<p>If you need to miss a class, please remember that you are responsible for keeping up with course expectations. This includes finding out what assignments were given, noting any announced due dates, and reviewing the material covered during your absence.</p>
+				
+		<hr style="border:0; border-top:2px dashed #a7f3d0;"> 
+		
+		<h2>Student Athletes</h2>
+		<p>Course assignments are generally open for at least one week to multiple weeks. There is no excuse for not completing assignments and submitting by their due dates.</p>	
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;"> 
+		<h2>Use of Instructional Technology</h2>
+		
+		<p>Kentucky State University supports instructional uses of technology in the classroom for classroom-based purposes at the instructor’s discretion and direction. (See the student handbook at <a href="https://www.kysu.edu/student-affairs/student-handbook.php" style="color: blue;" target="_blank">https://www.kysu.edu/student-affairs/student-handbook.php</a> ) </p>
+
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Canvas</h2>
+		
+		<p>Course Syllabus will be posted on the course Canvas site (<a href="https://kysu.instructure.com" style="color: blue;" target="_blank">https://kysu.instructure.com</a>).</p>
+		
+		<p><b>The materials provided on Canvas are intended for educational use only. Please do not share, upload, or distribute these materials on the internet or to others outside this course.</b></p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+		
+		<p>For other tutorials over other KSU software systems (e.g. SafeAssign, Upswing, etc.), visit the Kentucky State University Distance Education Online Resource (<a href="https://tinyurl.com/KSUonlineresources" style="color: blue;" target="_blank">https://tinyurl.com/KSUonlineresources</a>).</p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Additional Resources</h2>
+		
+		<p><ul>
+			<li><b>Paul G Blazer Library</b>: KSU Library main page (<a href="https://www.kysu.edu/academics/library/" style="color: blue;" target="_blank">https://www.kysu.edu/academics/library/</a>) </li>
+			<li><b>The Thorobred Learning Center (TLC)</b>: The <a href="https://www.kysu.edu/student-success-and-retention/student-success/thorobred-learning-center/index.php" style="color: blue;" target="_blank">Thorobred Learning Center</a> is an  academic support unit designed to facilitate student success, retention, and graduation. The Center provides comprehensive learning assistance to meet the academic demands of all students along all points of their academic careers. The TLC Center is located on the 4th floor of the Julian M. Carroll ASB building, Suite 406 and can be reached by emailing tlc@kysu.edu or calling 502-597-5599.</li>
+			<li>Students can stay current on activities and services provided by the TLC Center by visiting the TLC Instagram account (<a href="https://www.instagram.com/kysu_tlc/" style="color: blue;" target="_blank">https://www.instagram.com/kysu_tlc/</a>), as well.  </li>
+
+		</ul></p>
+		
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Academic Honesty</h2>
+		
+		<p>All students must conduct their studies at KSU honestly, ethically and in accordance with accepted standards of academic conduct. See the Academic Conduct section of the <a href="https://www.kysu.edu/student-affairs/student-handbook.php" style="color: blue;" target="_blank">Kentucky State University Student Handbook</a>. Cheating and plagiarism will result in a score of zero on that particular test or assignment and thus lowering of grade in the course.
+		
+		<ul>
+			<li><b>Cheating</b>: Cheating is defined as the fraudulent or deceptive taking, giving, or presenting of any information or material with the intent of aiding oneself or another on any academic work which is considered in any way in the determination of a course grade. Cheating includes but is not limited to copying a hand-in assignment, looking on another person’s exam during a test, signing in for someone else, inappropriate use of technology during an exam (like having a cell phone on during a test), and the un-permitted use of “cheat sheets” or using internet sites. 
+			
+			<p> Copying and pasting from the internet is considered cheating as you are using the intellectual property of someone else and turning it in as you own work. In addition, <b>the use of AI to complete assignments and or submissions will not be tolerated, except for special circumstances explicitly stated earlier, any use of AI tools must be fully disclosed.</b></p>
+			
+			<p><b>Cheating may result in an F in the class.</b> It may also result in expulsion from the university. </p>
+			
+			<p>In addition, </p>
+			
+				<ul>
+				<li>Documentation of cheating will be provided by the instructor to the school chair, college dean, and registrar for implementing into student record. It will be up to the instructor if a second attempt is made possible for completing that exam, assignment or activity.</li>
+			
+				<li>Bathroom breaks will not be allowed during exams/tests. Any student leaving the classroom or lab during an exam/test. The exam/test will be turned in with no additional time or retake.</li>
+		
+				<li>No cell phones, ear buds, earmuffs, large coats, head coverings, caps or hats will be allowed during exams/tests.</li>
+
+				<li>Not following these stipulations, you may be asked to leave the classroom or lab.</li>
+				</li>
+				</ul>
+			
+			<li><b>Plagiarism</b>: Plagiarism is the intentional or unintentional act of submitting the work of another as one’s own. It includes the submission of the complete or partial work, or of the words, ideas, or format of another, published or unpublished, without appropriate reference and source credit. It includes employing or permitting another person to produce, alter, or revise material which the student submits as his or her own. If the student has any uncertainty regarding plagiarism in the submission of any material to his or her instructor, he or she should discuss the matter with the instructor prior to submission of the material.   </li>
+			
+			<li><b>Forgery</b>: Forgery is falsely recording the signature of an advisor, instructor, or any university official on any official University academic document. </li>
+			
+		</ul>
+		
+		</p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Notice to Students with Disabilities</h2>
+		
+		<p>The mission of the Testing and Disability Services is to facilitate equal access to KSU’s campus, programs, activities, and services, in accordance with federal and state regulations and University policies. We support this mission by applying eligibility guidelines and coordinating the delivery of appropriate accommodations so that students with disabilities can pursue their educational goals. Additionally, we promote greater disability awareness campus wide. The University also provides reasonable accommodations to students and campus visitors with disabilities through Testing and Disability Services in Hathaway Hall room 107. Students with disabilities are encouraged to contact Ms. Nubia Baraka at the Office of Accessibility and Disability Services via email Nubia.Baraka@kysu.edu or by phone 502-597-6277 for information on eligibility, required documentation, and available services. Additional information concerning the DRC and accommodations can be found by visiting the Kentucky State University Office of Accessibility and Disability Services (<a href="https://www.kysu.edu/academics/disability-svcs/index.php" style="color: blue;" target="_blank">https://www.kysu.edu/academics/disability-svcs/index.php</a>). </p>
+		
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Statement on Veterans Affairs</h2>
+		
+		<p>Kentucky State University’s Veterans Affairs Coordinator provides information regarding educational benefits from the Department of Veterans Affairs (DVA), assists in applying for GI Bill© benefits, certifies enrollment to the Veterans Affairs (VA) for payment each semester, and assists in resolving payment problems. For more information about educational benefits programs for Veterans, contact the Department of Veterans Affairs (<a href="https://benefits.va.gov/gibill/" style="color: blue;" target="_blank">https://benefits.va.gov/gibill/</a>) at 1-888-442-4551 and visit Kentucky State University’s Veteran and Military Student Affairs (<a href="https://www.kysu.edu/academics/vet-and-mil-affairs/index.php" style="color: blue;" target="_blank">https://www.kysu.edu/academics/vet-and-mil-affairs/index.php</a>) online.</p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+
+		
+		<h2>Mission Statement </h2>
+		
+		<p>The Objectives and Learning Outcomes of this course directly support the Mission of Kentucky State University (<a href="https://www.kysu.edu/about-ksu/mission-vision-core-values.php" style="color: blue;" target="_blank">https://www.kysu.edu/about-ksu/mission-vision-core-values.php</a>). </p> 
+		
+		<p>Kentucky State University is a public, comprehensive, historically black land-grant university committed to advancing the Commonwealth of Kentucky, enhancing society, and impacting individuals by providing quality teaching with a foundation in liberal studies, scholarly research, and public service to enable productive lives within the diverse global economy. </p>
+		
+		<hr style="border:0; border-top:2px dashed #a7f3d0;">
+		
+		<p><strong>Based on practical class needs, 😄 the instructor reserves the right to make changes or impose additional requirements as necessary.</strong></p>
+		
+      </section>
+
+      <section class="section reveal break-before" id="ack">
+        <div class="urgent">
+          <strong>🚨👉</strong>
+          <span>Syllabus Acknowledgement Form is to be completed and submitted the FIRST week of this course. NO Exceptions. Any student NOT submitting this form the FIRST week is applicable to be dropped from this course.</span>
+        </div>
+
+        <h2 class="center">Student Acknowledgement of Receipt of Course Information</h2>
+
+        <p>
+          My signature below indicates that I have received a course syllabus for the following course, <span style="font:800 16px/1.1 system-ui; padding:.18em .45em; border-radius:.55em; color:#111; background:linear-gradient(90deg,#ff2d55,#ffcc00,#34c759,#00c7ff,#a855f7,#ff2d55); background-size:300% 100%; box-shadow:0 0 0 2px rgba(255,255,255,.35) inset, 0 10px 25px rgba(0,0,0,.22); animation:popGlow 1.3s ease-in-out infinite, popSweep 2.2s linear infinite;">COS 533</span><style>@keyframes popSweep{0%{background-position:0% 50%}100%{background-position:100% 50%}}@keyframes popGlow{0%,100%{transform:translateY(0) scale(1); filter:saturate(1.2) brightness(1.05)}50%{transform:translateY(-2px) scale(1.06); filter:saturate(1.8) brightness(1.25)}}</style> and have been notified of the Policies Governing Student Conduct described in the Kentucky State University Student Handbook (<a href="https://www.kysu.edu/student-affairs/student-handbook.php" style="color: blue;" target="_blank">hhttps://www.kysu.edu/student-affairs/student-handbook.php</a>) and Miscellaneous Policies in the University Catalogue (<a href="https://www.kysu.edu/student-affairs/registrar/select-a-catalog.php" style="color: blue;" target="_blank">https://www.kysu.edu/student-affairs/registrar/select-a-catalog.php</a>). 
+        </p>
+
+        <p>
+          I agree to read these documents, and I agree to sign and deliver this copy of the “Student Acknowledgment” form within two (2) weeks of the start of the semester. I understand that the policies contained within these documents apply directly to me and to all students in the class. I agree to abide by these policies and recognize that not abiding by these policies could result in dismissal from this class and/or affect my standing as a student at KSU as described in the Policies Governing Student Conduct in Student Handbook and Miscellaneous Policies in the University Catalogue. 
+        </p>
+
+        <form class="form" action="#" method="post">
+          <div class="form-row">
+            <label for="studentName">Name (please print):</label>
+            <input id="studentName" name="studentName" type="text" />
+          </div>
+
+          <div class="form-row">
+            <label for="studentId">CWID / Student ID:</label>
+            <input id="studentId" name="studentId" type="text" />
+          </div>
+
+          <div class="form-row">
+            <label for="date">Date:</label>
+            <input id="date" name="date" type="date" />
+          </div>
+
+          <h3 class="subhead">Contact information (please print clearly):</h3>
+
+          <div class="form-row">
+            <label for="address">Local Address:</label>
+            <input id="address" name="address" type="text" />
+          </div>
+
+          <div class="form-row">
+            <label for="phone">Local Phone:</label>
+            <input id="phone" name="phone" type="tel" />
+          </div>
+
+          <div class="form-row">
+            <label for="email">E-Mail:</label>
+            <input id="email" name="email" type="email" />
+          </div>
+
+          <h3 class="subhead">Handwritten Signature</h3>
+
+          <div class="sig-pad">
+            <div class="sig-header">
+              <div class="sig-title">Sign in the box below</div>
+              <div class="sig-actions no-print">
+                <button type="button" class="btn-lite" id="sigClearBtn">Clear</button>
+              </div>
+            </div>
+
+            <div class="sig-box">
+              <canvas id="sigCanvas" class="sig-canvas" aria-label="Signature canvas"></canvas>
+              <img id="sigPrintImage" class="sig-print print-only" alt="Signature (printed)" />
+            </div>
+          </div>
+
+          <div class="actions no-print">
+            <button type="button" class="btn" id="printBtn">Print / Save as PDF</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="muted small">
+        <span>Please do not hesitate to reach out xinxing.wu@kysu.edu if you have any questions.</span>
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/syllabus/script.js"></script>
+  <!--<script src="script.js"></script>-->
+</body>
+</html>

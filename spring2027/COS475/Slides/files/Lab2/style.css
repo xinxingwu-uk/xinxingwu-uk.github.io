@@ -1,0 +1,19 @@
+
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f4f4f4;
+}
+
+canvas {
+    display: block;
+    margin: auto;
+    max-width: 100%;
+    background: lightblue;
+    border: 2px solid black;
+}
+
+button {
+    padding: 10px 20px;
+    cursor: pointer;
+}

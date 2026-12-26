@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Structs and Enum Classes - Notes</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #222;
+        line-height: 1.6;
+    }
+    .page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 36px 24px 60px;
+    }
+    h1 {
+        margin-top: 0;
+        font-size: 2rem;
+        border-bottom: 3px solid #222;
+        padding-bottom: 12px;
+    }
+    h2 {
+        margin-top: 40px;
+        font-size: 1.5rem;
+        border-bottom: 1px solid #bbb;
+        padding-bottom: 8px;
+    }
+    h3 {
+        margin-top: 28px;
+        font-size: 1.15rem;
+    }
+    p, li {
+        font-size: 1rem;
+    }
+    .note, .task, .important, .example {
+        margin: 18px 0;
+        padding: 16px 18px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background: #fff;
+    }
+    .note {
+        border-left: 5px solid #555;
+    }
+    .task {
+        border-left: 5px solid #888;
+    }
+    .important {
+        border-left: 5px solid #222;
+        font-weight: 600;
+    }
+    .label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+    }
+    code {
+        font-family: Consolas, "Courier New", monospace;
+    }
+    pre {
+        background: #f7f7f7;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 16px;
+        overflow-x: auto;
+        line-height: 1.45;
+        font-size: 0.95rem;
+    }
+    .inline-code {
+        background: #f2f2f2;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: Consolas, "Courier New", monospace;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+    }
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+    }
+    th {
+        background: #f5f5f5;
+    }
+    .reveal-btn {
+        border: 1px solid #444;
+        background: #fff;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+    .reveal-btn:hover {
+        background: #f3f3f3;
+    }
+    .answer {
+        display: none;
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px dashed #777;
+        border-radius: 6px;
+        background: #fafafa;
+    }
+    .small {
+        color: #555;
+        font-size: 0.94rem;
+    }
+    .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+    @media (max-width: 760px) {
+        .compare { grid-template-columns: 1fr; }
+        .page { padding: 24px 16px 40px; }
+    }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>C++ Structs and Enum Classes</h1>
+
+<p>
+This week lessons introduce two useful C++ ideas:
+<strong>struct</strong> and <strong>enum class</strong>.
+</p>
+
+<h2>1. What Is a Struct?</h2>
+
+<div class="note">
+    <div class="label">Definition</div>
+    A <strong>struct</strong> is a user-defined data type that can group different kinds of data together.
+</div>
+
+<p>
+For example, a student may have an ID, an age, and a name.
+Instead of using three separate variables, we can group them together.
+</p>
+
+<pre><code>struct Student {
+    int id;
+    int age;
+    string name;
+};</code></pre>
+
+<p>
+Here, <span class="inline-code">Student</span> is a new data type.
+It was created by combining <span class="inline-code">int</span> and <span class="inline-code">string</span>.
+</p>
+
+<h3>General Pattern</h3>
+
+<pre><code>struct NewDataTypeName {
+    int id;
+    int age;
+    string name;
+    // more members can be added here
+};</code></pre>
+
+<div class="important">
+    A struct is often called a <strong>composite data type</strong> because it can combine several pieces of data into one new type.
+</div>
+
+<h2>2. Named Struct: Create a New Data Type</h2>
+
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+struct Student {
+    int id;
+    int age;
+    string name;
+};
+
+int main() {
+    Student stu1;
+    stu1.id = 123;
+    stu1.age = 19;
+    stu1.name = "Allen";
+
+    Student stu2;
+    stu2.id = 234;
+    stu2.age = 18;
+    stu2.name = "Stephen";
+
+    Student stu3;
+    stu3.id = 114;
+    stu3.age = 18;
+    stu3.name = "Marie";
+
+    cout &lt;&lt; stu3.id &lt;&lt; "\n";
+    cout &lt;&lt; stu3.age &lt;&lt; "\n";
+    cout &lt;&lt; stu3.name &lt;&lt; "\n";
+
+    return 0;
+}</code></pre>
+
+<div class="note">
+    <div class="label">Important Idea</div>
+    <span class="inline-code">Student</span> is the type.<br>
+    <span class="inline-code">stu1</span>, <span class="inline-code">stu2</span>, and <span class="inline-code">stu3</span> are variables, also called objects.
+</div>
+
+<p>
+This is similar to:
+</p>
+
+<pre><code>int x;
+Student stu1;</code></pre>
+
+<p>
+In the first line, <span class="inline-code">int</span> is the type.
+In the second line, <span class="inline-code">Student</span> is the type.
+</p>
+
+<h2>3. Anonymous Struct</h2>
+
+<p>
+A struct can also be created without giving the struct type a name.
+This is called an <strong>anonymous struct</strong>.
+</p>
+
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    struct {
+        int id;
+        int age;
+        string name;
+    } stu1, stu2, stu3;
+
+    stu1.id = 123;
+    stu1.age = 19;
+    stu1.name = "Allen";
+
+    stu2.id = 113;
+    stu2.age = 18;
+    stu2.name = "Torrey";
+
+    stu3.id = 114;
+    stu3.age = 18;
+    stu3.name = "Marie";
+
+    cout &lt;&lt; stu1.name &lt;&lt; "\n";
+    cout &lt;&lt; stu2.name &lt;&lt; "\n";
+    cout &lt;&lt; stu3.name &lt;&lt; "\n";
+
+    return 0;
+}</code></pre>
+
+<div class="note">
+    <div class="label">Why is it called anonymous?</div>
+    The struct itself has no type name such as <span class="inline-code">Student</span>.
+    We directly create the variables <span class="inline-code">stu1</span>, <span class="inline-code">stu2</span>, and <span class="inline-code">stu3</span>.
+</div>
+
+<div class="compare">
+    <div class="example">
+        <div class="label">Named Struct</div>
+<pre><code>struct Student {
+    int id;
+    int age;
+    string name;
+};
+
+Student stu1;
+Student stu2;</code></pre>
+        <p class="small">You can reuse the type name <strong>Student</strong> later.</p>
+    </div>
+
+    <div class="example">
+        <div class="label">Anonymous Struct</div>
+<pre><code>struct {
+    int id;
+    int age;
+    string name;
+} stu1, stu2;</code></pre>
+        <p class="small">There is no reusable struct type name.</p>
+    </div>
+</div>
+
+<h2>4. The Dot Operator <code>.</code></h2>
+
+<p>
+The dot operator is called the <strong>member access operator</strong>.
+It is used to access data inside an object.
+</p>
+
+<pre><code>stu1.id = 123;
+stu1.age = 19;
+stu1.name = "Allen";</code></pre>
+
+<div class="note">
+    <div class="label">Simple Rule</div>
+    <strong>.</strong> means: go inside an <strong>object</strong> and access one of its members.
+</div>
+
+<p>Examples:</p>
+
+<pre><code>stu1.id
+stu2.name
+stu3.age</code></pre>
+
+<h2>5. What Is an Enum Class?</h2>
+
+<p>
+An <strong>enum class</strong> creates a new type with a small set of allowed named values.
+</p>
+
+<pre><code>enum class Day {
+    Mon, Tue, Wed, Thu, Fri, Sat, Sun
+};</code></pre>
+
+<p>
+This creates a new type named <span class="inline-code">Day</span>.
+A variable of type <span class="inline-code">Day</span> can use values such as:
+</p>
+
+<pre><code>Day::Mon
+Day::Tue
+Day::Fri</code></pre>
+
+<h2>6. Enum Class With Explicit Values</h2>
+
+<pre><code>enum class MenuOption {
+    View = 1,
+    Add = 2,
+    Remove = 3,
+    Quit = 9
+};
+
+int main() {
+    MenuOption opt = MenuOption::Quit;
+    return 0;
+}</code></pre>
+
+<p>
+What integer value is stored for <span class="inline-code">MenuOption::Quit</span>?
+</p>
+
+<button class="reveal-btn" onclick="toggleAnswer('answer1')">Show Answer</button>
+<div id="answer1" class="answer">
+<pre><code>cout &lt;&lt; static_cast&lt;int&gt;(opt) &lt;&lt; "\n";</code></pre>
+<p>This prints:</p>
+<pre><code>9</code></pre>
+</div>
+
+<div class="note">
+    <div class="label">About static_cast&lt;int&gt;</div>
+    <span class="inline-code">static_cast&lt;int&gt;(...)</span> explicitly converts an enum value to an integer when C++ allows the conversion.
+</div>
+
+<h2>7. Enum Class Inside a Struct</h2>
+
+<pre><code>struct Student {
+    enum class Grade { A, B, C, D, F };
+    Grade g;
+};
+
+int main() {
+    Student s;
+    s.g = Student::Grade::C;
+
+    return 0;
+}</code></pre>
+
+<p>
+Here:
+</p>
+
+<ul>
+    <li><span class="inline-code">Student</span> is a struct type.</li>
+    <li><span class="inline-code">Grade</span> is declared inside <span class="inline-code">Student</span>.</li>
+    <li><span class="inline-code">g</span> is a member variable inside a Student object.</li>
+</ul>
+
+<p>
+What integer value does <span class="inline-code">s.g</span> represent?
+</p>
+
+<button class="reveal-btn" onclick="toggleAnswer('answer2')">Show Answer</button>
+<div id="answer2" class="answer">
+<pre><code>cout &lt;&lt; static_cast&lt;int&gt;(s.g) &lt;&lt; "\n";</code></pre>
+<p>This prints:</p>
+<pre><code>2</code></pre>
+<p>
+Because the default values are:
+A = 0, B = 1, C = 2, D = 3, F = 4.
+</p>
+</div>
+
+<h2>8. <code>::</code> vs. <code>.</code></h2>
+
+<h3>Scope Resolution Operator <code>::</code></h3>
+
+<pre><code>struct Student {
+    enum class Grade { A, B, C, D, F };
+};</code></pre>
+
+<p>
+<span class="inline-code">Grade</span> was declared inside the <span class="inline-code">Student</span> type.
+So we use:
+</p>
+
+<pre><code>Student::Grade</code></pre>
+
+<div class="note">
+    <div class="label">Simple Rule</div>
+    <strong>::</strong> means: look inside a <strong>type, class, namespace, or scope</strong>.
+</div>
+
+<h3>Member Access Operator <code>.</code></h3>
+
+<pre><code>struct Student {
+    enum class Grade { A, B, C, D, F };
+    Grade g;
+};
+
+Student s;
+s.g = Student::Grade::C;</code></pre>
+
+<p>
+The variable <span class="inline-code">g</span> belongs to the object <span class="inline-code">s</span>.
+So we use the dot operator:
+</p>
+
+<pre><code>s.g</code></pre>
+
+<div class="important">
+    <strong>::</strong> means inside a type or scope.<br>
+    <strong>.</strong> means inside an object.
+</div>
+
+<table>
+    <tr>
+        <th>Operator</th>
+        <th>Name</th>
+        <th>Simple Meaning</th>
+        <th>Example</th>
+    </tr>
+    <tr>
+        <td><code>::</code></td>
+        <td>Scope resolution operator</td>
+        <td>Look inside a type or scope</td>
+        <td><code>Grade::B</code></td>
+    </tr>
+    <tr>
+        <td><code>.</code></td>
+        <td>Member access operator / dot operator</td>
+        <td>Look inside an object</td>
+        <td><code>s.age</code></td>
+    </tr>
+</table>
+
+<h2>9. Practice Task</h2>
+
+<div class="task">
+    <div class="label">Task</div>
+    <p>Write a C++ program that does the following:</p>
+    <ol>
+        <li>
+            Define an <span class="inline-code">enum class Day</span> with these seven values in this order:
+            <br><span class="inline-code">Mon, Tue, Wed, Thu, Fri, Sat, Sun</span>
+            <br>Do not assign numbers. Use the default values.
+        </li>
+        <li>
+            Define an <span class="inline-code">enum class MenuOption</span> with:
+            <br><span class="inline-code">View = 1, Add = 2, Remove = 3, Quit = 9</span>
+        </li>
+        <li>
+            In <span class="inline-code">main()</span>, create a Day variable set to Friday.
+        </li>
+        <li>
+            Create a MenuOption variable set to Quit.
+        </li>
+        <li>
+            Print the integer value of each enum using
+            <span class="inline-code">static_cast&lt;int&gt;(...)</span>.
+        </li>
+    </ol>
+</div>
+
+<h3>Expected Output</h3>
+
+<pre><code>4
+9</code></pre>
+
+<p>
+Why is Friday 4? The default enum values begin at 0:
+</p>
+
+<pre><code>Mon = 0
+Tue = 1
+Wed = 2
+Thu = 3
+Fri = 4
+Sat = 5
+Sun = 6</code></pre>
+
+<button class="reveal-btn" onclick="toggleAnswer('answer3')">Show Reference Answer</button>
+<div id="answer3" class="answer">
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+enum class Day {
+    Mon, Tue, Wed, Thu, Fri, Sat, Sun
+};
+
+enum class MenuOption {
+    View = 1,
+    Add = 2,
+    Remove = 3,
+    Quit = 9
+};
+
+int main() {
+    Day d = Day::Fri;
+    MenuOption opt = MenuOption::Quit;
+
+    cout &lt;&lt; static_cast&lt;int&gt;(d) &lt;&lt; "\n";
+    cout &lt;&lt; static_cast&lt;int&gt;(opt) &lt;&lt; "\n";
+
+    return 0;
+}</code></pre>
+</div>
+
+<h2>10. Enum Class vs. Primitive Data Types</h2>
+
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+enum class Day {
+    Mon, Tue, Wed, Thu, Fri, Sat, Sun
+};
+
+int main() {
+    Day d = Day::Mon;
+
+    // d = 3;          // ERROR
+    // if (d == 1) {}  // ERROR
+
+    if (d == Day::Mon) {
+        cout &lt;&lt; "Start of week\n";
+    }
+
+    return 0;
+}</code></pre>
+
+<h3>What does <code>enum class Day</code> mean?</h3>
+
+<div class="note">
+    <ul>
+        <li>You create a new type named <span class="inline-code">Day</span>.</li>
+        <li>It can use named values such as <span class="inline-code">Day::Mon</span> and <span class="inline-code">Day::Fri</span>.</li>
+        <li>The enum values are stored internally as integers.</li>
+        <li>However, a <span class="inline-code">Day</span> variable is not treated like a normal <span class="inline-code">int</span>.</li>
+    </ul>
+</div>
+
+<h3>Why is <code>d = 3;</code> an error?</h3>
+
+<p>
+Because <span class="inline-code">d</span> has type <span class="inline-code">Day</span>,
+but <span class="inline-code">3</span> has type <span class="inline-code">int</span>.
+</p>
+
+<pre><code>Day d = Day::Mon;
+
+// d = 3;   // ERROR</code></pre>
+
+<p>
+This is useful because it prevents meaningless values such as:
+</p>
+
+<pre><code>d = 999;</code></pre>
+
+<h3>Why is <code>if (d == 1)</code> an error?</h3>
+
+<p>
+Again, the types are different:
+</p>
+
+<ul>
+    <li><span class="inline-code">d</span> is a <span class="inline-code">Day</span>.</li>
+    <li><span class="inline-code">1</span> is an <span class="inline-code">int</span>.</li>
+</ul>
+
+<p>
+Instead, compare enum values using the enum type:
+</p>
+
+<pre><code>if (d == Day::Mon) {
+    cout &lt;&lt; "Start of week\n";
+}</code></pre>
+
+<h2>11. Why Use Enum Class?</h2>
+
+<div class="note">
+    <ul>
+        <li><strong>Type safety:</strong> you cannot accidentally mix enum values with integers.</li>
+        <li><strong>Readable code:</strong> <span class="inline-code">Day::Mon</span> is easier to understand than the number <span class="inline-code">0</span>.</li>
+        <li><strong>Fewer bugs:</strong> named values reduce the use of confusing "magic numbers."</li>
+    </ul>
+</div>
+
+<h2>12. Quick Summary</h2>
+
+<table>
+    <tr>
+        <th>Concept</th>
+        <th>Simple Meaning</th>
+        <th>Example</th>
+    </tr>
+    <tr>
+        <td><code>struct</code></td>
+        <td>Create a new type by grouping data together</td>
+        <td><code>struct Student { ... };</code></td>
+    </tr>
+    <tr>
+        <td>Named struct</td>
+        <td>The struct has a reusable type name</td>
+        <td><code>Student stu1;</code></td>
+    </tr>
+    <tr>
+        <td>Anonymous struct</td>
+        <td>The struct has no type name</td>
+        <td><code>struct { ... } stu1;</code></td>
+    </tr>
+    <tr>
+        <td><code>.</code></td>
+        <td>Access a member inside an object</td>
+        <td><code>stu1.age</code></td>
+    </tr>
+    <tr>
+        <td><code>enum class</code></td>
+        <td>Create a new type with a fixed set of named values</td>
+        <td><code>enum class Day { Mon, Tue };</code></td>
+    </tr>
+    <tr>
+        <td><code>::</code></td>
+        <td>Access a name inside a type or scope</td>
+        <td><code>Day::Mon</code></td>
+    </tr>
+    <tr>
+        <td><code>static_cast&lt;int&gt;</code></td>
+        <td>Convert an enum value to an integer</td>
+        <td><code>static_cast&lt;int&gt;(d)</code></td>
+    </tr>
+</table>
+
+<div class="important">
+    Remember:<br><br>
+    <code>::</code> → inside a type or scope<br>
+    <code>.</code> → inside an object
+</div>
+
+</div>
+
+<script>
+function toggleAnswer(id) {
+    const box = document.getElementById(id);
+    if (box.style.display === "block") {
+        box.style.display = "none";
+    } else {
+        box.style.display = "block";
+    }
+}
+</script>
+</body>
+</html>

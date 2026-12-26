@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COS 514 • Week 1  ·  Lab 1  ·  App or Counter?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#172b27;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#0b493b;border-bottom:5px solid #e9ba43;color:white}
+.wrap{max-width:940px;margin:auto;padding:26px 32px}header .wrap{padding-bottom:22px}h1{font-size:clamp(1.55rem,4vw,2.1rem);line-height:1.15;margin:5px 0 12px;font-weight:700}.label,small{font-size:.8rem;letter-spacing:.085em;font-weight:700;text-transform:uppercase}.label{color:#12674f;margin:0}small{color:#d9efdd}header p{margin:6px 0;font-size:.98rem}nav{background:white;border-bottom:1px solid #d3dfd9}nav .wrap{padding-block:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #93afa3;background:white;border-radius:6px;padding:8px 12px;max-width:100%}select{flex:auto;min-width:110px;width:290px}button,summary{cursor:pointer;color:#0c513f;font-weight:650}button.primary{background:#0e5946;color:#fff;border-color:#0e5946}button:hover{box-shadow:0 0 0 2px #9dbbb0}button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #ce9425;outline-offset:3px}
+article{background:white;padding:26px 32px;border:1px solid #dae3df;border-radius:10px}article+article{margin-top:22px}h2{color:#143e32;margin:3px 0 8px;line-height:1.25;font-size:1.72rem}h3{font-size:1.13rem;color:#133d33;margin:20px 0 8px}li{margin:0 0 8px;padding-left:4px}li::marker{font-weight:bold;color:#0d664c}ol{padding-left:25px}p{margin:.55em 0}summary{padding:2px 0}details,.check{background:#ebf6ef;padding:11px 16px;border-left:4px solid #187051;margin:14px 0}.check{border-color:#c49023;background:#fff7e2}hr{border:0;border-top:1px solid #cfddd6;margin:26px 0}.prompt{font-size:1.08rem;font-weight:500}.muted{font-size:.92rem;color:#435d54}.start{font-size:.95rem;margin:0 0 18px}.field{margin:15px 0;display:block;font-size:.97rem;font-weight:600}textarea{display:block;width:100%;font-size:1rem;line-height:1.45;font-weight:400;margin-top:7px;resize:vertical;min-height:96px;background:#fbfdfc}.actions{display:flex;gap:12px;flex-wrap:wrap}.paper{display:none}footer{margin-top:18px;font-size:.9rem;color:#435d54}code{overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;font-size:.92rem}a{color:#115c4f}
+@media(max-width:650px){.wrap{padding:18px 12px}article{padding:19px 15px}.grid{display:block}select{width:100%}button{font-size:.9rem}h2{font-size:1.46rem}}
+@media print{@page{margin:16mm}body{background:white;font-size:10.4pt;line-height:1.32}header{background:white;color:black;border-bottom:1px solid #aaa}header p,nav,.actions,textarea,.muted,footer,.start,button,details{display:none}small,.label{color:#174737;font-size:9pt}h1{font-size:16pt;margin:4px 0}h2{font-size:16pt}h3{font-size:11pt}article{border:0;padding:0;margin:0}article+article{break-before:page}.wrap,header .wrap{padding:5px 0}p,.prompt,.grid,.field{font-size:10pt}.paper{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:58pt;border:1px solid #aaa;margin-top:6px;padding:6px;font-weight:400}.field{break-inside:avoid}.responses{break-before:page}li{margin:0 0 5px}hr{margin:15px 0}h2,h3{break-after:avoid}}
+</style></head><body>
+<header><div class="wrap"><small>Kentucky State University &nbsp; / &nbsp; COS 514 &nbsp; / &nbsp; Spring 2027</small>
+<h1>Database and Data Mining</h1><p>Work through the first case together. Submit your own analysis of the second case in Canvas.</p></div></header>
+<nav aria-label="Lab information"><div class="wrap"><b>Lab workbook</b><span>Week 1  ·  Lab 1  ·  App or Counter?</span></div></nav><main class="wrap"><p class="start">Extract the course files first. Use the tables in <code>data/</code> and the database <code>data/cafe.sqlite</code>. Save an independent workflow for the take-home case. Submit only that case for each lab.</p><article id="Lab01" data-title="Week 1  ·  Lab 1  ·  App or Counter?">
+<p class="label">Week 1 &nbsp; / &nbsp; In class &nbsp; / &nbsp; Guided practice</p>
+<h2>Rush Hour Rescue</h2><p class="prompt">The café can add one runner. Should the manager try peak or quiet periods first? Count a wait as late only when it exceeds 15 minutes.</p>
+<p class="muted">Start with <code>Week01.ows</code> or a blank Orange canvas.  See the Week 1 block of <code>InClass.sql</code> for the SQLite check.</p>
+<ol><li>Run the Week 1 query in InClass.sql on cafe.sqlite. Group orders by period and count late orders.</li><li>Open orders.tab. Connect File to Pivot Table. Count orders with period in rows and late in columns.</li><li>Divide each Yes count by its own row total. Compare your rates with SQLite.</li><li>Plot wait_min by period in Box Plot. Inspect one late order in Data Table and recommend a shift.</li></ol><details><summary>Check the in-class result</summary><p>Peak has 236 late orders out of 581 (40.62%). Quiet has 94 out of 619 (15.19%). The 330 late orders account for only part of the 1,200 orders.</p></details>
+<hr><p class="label">Lab 1 &nbsp; / &nbsp; After class &nbsp; / &nbsp; 4 points</p>
+<h2>App or Counter?</h2><p class="prompt">The manager can now investigate one order channel. Keep the 15-minute rule and replace period with channel. Does the channel with more late orders also have the higher late rate?</p><ol><li>Change the SQL grouping to channel. Report all orders, late orders and the percentage for App and Counter.</li><li>Make a matching pivot from all orders. On a separate branch use Select Rows with late = Yes and inspect one order in Data Table.</li><li>Compare wait_min by channel in Box Plot. Record a median and a measure of spread for each channel.</li><li>Recommend a channel. Cite the denominator and explain one reason this comparison cannot establish the cause.</li></ol>
+<p class="check"><strong>Check your work.</strong> Both channel totals must add to the original order count. A pivot fed only late orders will give misleading percentages.</p>
+<h3>What to submit in Canvas</h3><p>Lab01.ows, Lab01.sql, both chart screenshots, the rates and your recommendation. Submit the syllabus acknowledgement separately.</p>
+<div class="responses"><p class="label">COS 514 &nbsp; / &nbsp; Week 1 &nbsp; / &nbsp; Lab 1</p>
+<h2>App or Counter?</h2><h3>Record your results</h3>
+<p class="muted">Use these prompts for your report. Text stays in this tab until you close or reload it. Save your notes before leaving. Add the requested screenshots and files separately.</p>
+<label class="field">Channel | all orders | late orders | late % | median | spread<textarea rows="4" aria-label="Channel | all orders | late orders | late % | median | spread"></textarea><span class="paper"></span></label><label class="field">Selected order ID and wait in minutes. How did you verify the totals?<textarea rows="4" aria-label="Selected order ID and wait in minutes. How did you verify the totals?"></textarea><span class="paper"></span></label><label class="field">Which channel needs attention first? What else could explain the difference?<textarea rows="4" aria-label="Which channel needs attention first? What else could explain the difference?"></textarea><span class="paper"></span></label><p><b>Five checks, one point each.</b> Identify the data, show the connections, report the settings, verify the numbers and interpret the result.</p>
+<div class="actions"><button type="button" data-action="save" class="primary">Save Lab 1 notes (.txt)</button><button type="button" data-action="print">Print this lab</button></div><p class="muted" role="status"></p></div></article><footer>Week 8 is the midterm. Week 9 is spring break with no class or work due. Lab 8 begins in Week 10. Week 16 is the project and presentation.</footer></main><script>
+(function(){
+ const sheets=Array.from(document.querySelectorAll('article'));
+ function capture(sheet){
+  sheet.querySelectorAll('textarea').forEach(t=>{t.nextElementSibling.textContent=t.value;});
+ }
+ addEventListener('beforeprint',()=>sheets.forEach(capture));
+ document.addEventListener('click',ev=>{
+  let b=ev.target.closest('button');if(!b)return;
+  const a=b.closest('article');capture(a);
+  if(b.dataset.action==='print'){window.print();return}
+  const notes=Array.from(a.querySelectorAll('textarea')).map(t=>t.getAttribute('aria-label')+'\n'+(t.value.trim()||'[incomplete]')).join('\n\n');
+  const txt=['COS 514 • Spring 2027',a.dataset.title,'',notes,'','Submit the requested files and screenshots with your notes.'].join('\n');
+  let url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  let link=document.createElement('a');link.href=url;link.download=a.id+'-notes.txt';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),20000);
+  a.querySelector('[role=status]').textContent='Notes export requested. Check your Downloads folder for '+a.id+'-notes.txt.';
+ });
+})();
+</script></body></html>

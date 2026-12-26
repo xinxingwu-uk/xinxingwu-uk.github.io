@@ -1,0 +1,3397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"><base target="_blank">
+    <title>Introduction to Lean 4 and Formal Verification</title>
+    <meta name="description" content="A set of slides for Machine Learning">
+    <meta name="author" content="Xinxing Wu">
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+    <link rel="stylesheet" href="./reveal.js/dist/reset.css">
+    <link rel="stylesheet" href="./reveal.js/dist/reveal.css">
+    <link rel="stylesheet" href="./reveal.js/dist/theme/black.css" id="theme">
+    <link rel="stylesheet" href="./ics.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/css/style.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/css/effectsGreen.css">
+	<!--<link rel="stylesheet" href="./css/style.css">-->
+	<!--<link rel="stylesheet" href="./css/effectsGreen.css">-->
+
+    <!-- Code syntax highlighting -->
+    <link rel="stylesheet" href="./reveal.js/plugin/highlight/zenburn.css">
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.27.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+
+    <!--[if lt IE 9]>
+	<script src="./reveal.js/lib/js/html5shiv.js"></script>
+	<![endif]-->
+	<script>
+		Reveal.initialize({
+			controls: true,
+			progress: true,
+			center: false,
+			hash: true,
+			width: 1000,
+			margin: 0,
+			padding: 0,
+			disableLayout: true,
+			slideNumber: 'c/t',
+			plugins: [ RevealNotes, RevealSearch, RevealHighlight, RevealMarkdown ]
+		});
+
+		function startTime() {
+			const today = new Date();
+			let h = today.getHours();
+			const period = h >= 12 ? "p.m." : "a.m.";
+			h = h % 12;
+			if (h === 0) h = 12;
+			let m = today.getMinutes();
+			let s = today.getSeconds();
+			m = checkTime(m);
+			s = checkTime(s);
+			document.getElementById('realtimeclock').innerHTML =  h + ":" + m + ":" + s + " " + period;
+			setTimeout(startTime, 1000);
+		}
+
+		function checkTime(i) {
+			if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
+			return i;
+		}
+
+		
+
+			function startBubbleAnimation() {
+			const bubbleLayer = document.getElementById('bubbleLayer');
+			if (!bubbleLayer) return;
+
+			function createBubble() {
+				const bubble = document.createElement('span');
+				const size = Math.floor(8 + Math.random() * 22);
+				const left = Math.random() * 100;
+				const duration = Math.floor(28 + Math.random() * 22);
+				const drift = Math.floor(-120 + Math.random() * 240);
+
+				bubble.className = 'floating-bubble';
+				bubble.style.width = size + 'px';
+				bubble.style.height = size + 'px';
+				bubble.style.left = left + 'vw';
+				bubble.style.animationDuration = duration + 's';
+				bubble.style.setProperty('--bubble-drift', drift + 'px');
+
+				bubbleLayer.appendChild(bubble);
+				setTimeout(function () {
+					bubble.remove();
+				}, duration * 1000 + 500);
+			}
+
+			function createBubbleBurst() {
+				const bubbleCount = 18 + Math.floor(Math.random() * 12);
+				for (let i = 0; i < bubbleCount; i++) {
+					setTimeout(createBubble, i * 260);
+				}
+			}
+
+			// Show one soft burst shortly after loading, then repeat every 3 minutes.
+			setTimeout(createBubbleBurst, 2500);
+			setInterval(createBubbleBurst, 180000);
+		}
+	</script>
+
+	<style>
+	    pre {
+            background-color: black;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 16px;
+        }
+        code {
+            font-family: "Courier New", monospace;
+            color: #d63384; /* Python-style color */
+        }
+       spanGREEN {
+            display: inline;
+            background-color: green;
+            color: white;
+            padding: 10px;
+        }
+		spanYELLOW {
+            display: inline;
+            background-color: yellow;
+            color: white;
+            padding: 10px;
+        }
+		spanRED {
+            display: inline;
+            background-color: red;
+            color: white;
+            padding: 10px;
+        }
+
+		spanBYMix {
+            display: inline;
+            background-color: blue;
+            color: yellow;
+            padding: 10px;
+        }
+        .top-header {
+            position: relative;
+            z-index: 10010;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 4px 0 4px;
+            gap: 12px;
+        }
+        .top-header-left,
+        .top-header-center,
+        .top-header-right {
+            flex: 1 1 0;
+            display: flex;
+            align-items: flex-start;
+        }
+        .top-header-left {
+            justify-content: flex-start;
+        }
+        .top-header-center {
+            justify-content: center;
+        }
+        .top-header-right {
+            justify-content: flex-end;
+        }
+        .header-badge {
+            color: #ffffff;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #000000;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,.22);
+            padding: 6px 12px;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+        #realtimeclock {
+            display: inline-block;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .fullscreen-button {
+            position: relative;
+            z-index: 10011;
+            pointer-events: auto;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 43px;
+            height: 43px;
+            padding: 0;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #5f5f5f;
+            border-radius: 11px;
+            box-shadow: 0 4px 14px rgba(0,0,0,.22);
+            cursor: pointer;
+        }
+        .fullscreen-button:hover {
+            background: #151515;
+        }
+        .fullscreen-button:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .fullscreen-button svg {
+            width: 23px;
+            height: 23px;
+        }
+        #bubbleLayer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 9999;
+            background: transparent !important;
+        }
+        #bubbleCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: transparent !important;
+        }
+        .floating-bubble {
+            position: absolute;
+            bottom: -60px;
+            display: block;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.14);
+            animation-name: floatBubbleUp;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+            opacity: 0;
+        }
+        @keyframes floatBubbleUp {
+            0% {
+                transform: translate3d(0, 0, 0) scale(.85);
+                opacity: 0;
+            }
+            12% {
+                opacity: .30;
+            }
+            88% {
+                opacity: .18;
+            }
+            100% {
+                transform: translate3d(var(--bubble-drift), -112vh, 0) scale(1.2);
+                opacity: 0;
+            }
+        }
+        .reveal {
+            position: relative;
+            z-index: 1;
+        }
+        .reveal .slides {
+            margin-top: 30px !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .floating-bubble {
+                animation: none;
+                display: none;
+            }
+        }
+
+
+        /* Flying bird from KCFC2026_V2 */
+        .flying-flyer {
+          --green-deep: #003527;
+          --gold: #f2c94c;
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 10000;
+          width: 154px;
+          height: 82px;
+          display: block;
+          color: var(--green-deep);
+          cursor: pointer;
+          filter: drop-shadow(0 10px 12px rgba(0, 53, 39, 0.28));
+          will-change: transform;
+          transform: translate3d(24px, 84px, 0);
+          touch-action: manipulation;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transition: opacity 0.2s ease;
+        }
+        .flying-flyer.flyer-visible {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+        }
+        .flying-flyer:focus-visible {
+          outline: 3px solid var(--gold);
+          outline-offset: 5px;
+          border-radius: 22px;
+        }
+        .flying-flyer .flyer-bird-bob {
+          display: block;
+          width: 100%;
+          height: 100%;
+          animation: flyerBob 1.15s ease-in-out infinite;
+        }
+        .flying-flyer .flyer-bird-art {
+          position: relative;
+          display: block;
+          width: 100%;
+          height: 100%;
+          transition: transform 0.18s ease, filter 0.18s ease;
+          transform-origin: center;
+        }
+        .flying-flyer:hover .flyer-bird-art,
+        .flying-flyer:focus-visible .flyer-bird-art {
+          transform: scale(1.08);
+          filter: brightness(1.06);
+        }
+        .flying-flyer .flyer-bird-svg {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+          display: block;
+          transform-origin: center;
+          transition: transform 0.12s linear;
+        }
+        .flying-flyer .flyer-wing {
+          transform-box: view-box;
+          will-change: transform;
+        }
+        .flying-flyer .flyer-wing-back {
+          transform-origin: 78px 49px;
+          animation: none;
+        }
+        .flying-flyer .flyer-wing-front {
+          transform-origin: 79px 57px;
+          animation: none;
+        }
+        .flying-flyer .flyer-tail {
+          transform-box: fill-box;
+          transform-origin: right center;
+          animation: flyerTail 0.72s ease-in-out infinite alternate;
+        }
+        .flying-flyer .flyer-bird-label {
+          position: absolute;
+          left: 50%;
+          bottom: -1px;
+          transform: translateX(-50%);
+          min-width: 66px;
+          padding: 4px 13px 5px;
+          border: 2px solid rgba(255, 255, 255, 0.92);
+          border-radius: 999px;
+          background: var(--gold);
+          color: var(--green-deep);
+          box-shadow: 0 5px 12px rgba(0, 53, 39, 0.26);
+          text-align: center;
+          font-size: 1.0rem;
+          font-weight: 950;
+          letter-spacing: 0.04em;
+          line-height: 1;
+          white-space: nowrap;
+        }
+        .flying-flyer:hover .flyer-bird-label,
+        .flying-flyer:focus-visible .flyer-bird-label {
+          background: #ffffff;
+          box-shadow: 0 0 0 4px rgba(242, 201, 76, 0.35), 0 7px 16px rgba(0, 53, 39, 0.3);
+        }
+        @media (max-width: 620px) {
+          .flying-flyer {
+            width: 132px;
+            height: 72px;
+          }
+          .flying-flyer .flyer-bird-label {
+            min-width: 60px;
+            font-size: 0.76rem;
+          }
+        }
+
+        .qa-thanks-slide {
+            text-align: center;
+        }
+        .qa-thanks-wrap {
+            min-height: 620px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 36px 24px 24px;
+            box-sizing: border-box;
+        }
+        .qa-thanks-title {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 2.2em;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            margin: 8px 0 36px;
+            color: #ffffff;
+        }
+        .qa-flyer-bird {
+            --green-deep: #003527;
+            --gold: #f2c94c;
+            width: 250px;
+            height: 138px;
+            display: inline-block;
+            color: var(--green-deep);
+            filter: drop-shadow(0 12px 18px rgba(0, 53, 39, 0.30));
+        }
+        .qa-flyer-bird .flyer-bird-bob {
+            display: block;
+            width: 100%;
+            height: 100%;
+            animation: flyerBob 1.15s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-bird-art {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+        }
+        .qa-flyer-bird .flyer-bird-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            display: block;
+            transform-origin: center;
+        }
+        .qa-flyer-bird .flyer-wing {
+            transform-box: view-box;
+            will-change: transform;
+        }
+        .qa-flyer-bird .flyer-wing-back {
+            transform-origin: 78px 49px;
+            animation: flyerWingBack 0.7s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-wing-front {
+            transform-origin: 79px 57px;
+            animation: flyerWingFront 0.7s ease-in-out infinite;
+        }
+        .qa-flyer-bird .flyer-tail {
+            transform-box: fill-box;
+            transform-origin: right center;
+            animation: flyerTail 0.72s ease-in-out infinite alternate;
+        }
+        .qa-flyer-bird .flyer-bird-label {
+            position: absolute;
+            left: 50%;
+            bottom: -1px;
+            transform: translateX(-50%);
+            min-width: 80px;
+            padding: 5px 15px 6px;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            border-radius: 999px;
+            background: var(--gold);
+            color: var(--green-deep);
+            box-shadow: 0 5px 12px rgba(0, 53, 39, 0.26);
+            text-align: center;
+            font-size: 1.0rem;
+            font-weight: 950;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        @keyframes flyerBob {
+            0%, 100% { transform: translateY(2px) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        @keyframes flyerWingBack {
+            0%, 100% { transform: rotate(18deg) scaleY(0.84); }
+            50% { transform: rotate(-38deg) scaleY(1.12); }
+        }
+        @keyframes flyerWingFront {
+            0%, 100% { transform: rotate(12deg) scaleY(0.88); }
+            50% { transform: rotate(-31deg) scaleY(1.08); }
+        }
+        @keyframes flyerTail {
+            from { transform: rotate(-4deg); }
+            to { transform: rotate(5deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .qa-flyer-bird .flyer-bird-bob,
+            .qa-flyer-bird .flyer-wing,
+            .qa-flyer-bird .flyer-tail {
+                animation: none;
+            }
+        }
+
+        /* Natural flight: replace uniform CSS bobbing with motion tied to the
+           bird's actual speed, wing strokes and direction. No other slides change. */
+        .flying-flyer { transform-origin: center center; }
+        .flying-flyer .flyer-bird-bob { animation: none; }
+        .flying-flyer .flyer-tail { animation: none; }
+        .flying-flyer .flyer-bird-svg { transition: transform .24s ease-in-out; }
+        @media (prefers-reduced-motion: reduce) {
+          .flying-flyer, .flying-flyer .flyer-bird-art,
+          .flying-flyer .flyer-bird-svg { transition: none !important; }
+        }
+
+        /* Title slide only: two replaceable QR code cards, in the marked corners. */
+        #cover .wu-cover-qr {
+          position: absolute;
+          bottom: 21px;
+          z-index: 12;
+          width: 174px;
+          box-sizing: border-box;
+          padding: 8px 9px 10px;
+          border: 2px solid #e8c765;
+          border-radius: 17px;
+          background: #fffdfa;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+          color: #12261d;
+          font-family: Arial, Helvetica, sans-serif;
+          text-align: center;
+          line-height: 1;
+        }
+        #cover .wu-cover-qr-slides { left: 52px; }
+        #cover .wu-cover-qr-cv { right: 52px; }
+        #cover .wu-cover-qr-label {
+          font-size: 20px;
+          font-weight: 800;
+          line-height: 1.08;
+          margin: 0 0 6px;
+          color: #142920;
+        }
+        #cover .wu-cover-qr img {
+          display: block;
+          box-sizing: border-box;
+          width: 150px;
+          height: 150px;
+          margin: 0 auto;
+          background: white;
+          object-fit: contain;
+          image-rendering: auto;
+          border: none;
+          box-shadow: none;
+          border-radius: 0;
+        }
+        /* The Q&A dance is limited to the final slide, leaving other titles unchanged. */
+        .qa-thanks-slide .qa-thanks-title.wu-dance-pair {
+          display: flex;
+          flex-flow: row nowrap;
+          align-items: baseline;
+          justify-content: center;
+          gap: .20em;
+          white-space: nowrap;
+          width: 100%;
+          text-align: center;
+        }
+        .qa-thanks-slide .wu-dance-word {
+          display: inline-flex;
+          align-items: baseline;
+          transform-origin: center 85%;
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-letter {
+          display: inline-block;
+          transform-origin: center 80%;
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-and {
+          display: inline-block;
+          transform-origin: 50% 80%;
+          will-change: transform;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionDance 1.7s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerDance 1.7s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question .wu-dance-letter {
+          animation: wuLetterDanceLeft 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-dance-delay, 0s);
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer .wu-dance-letter {
+          animation: wuLetterDanceRight 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-dance-delay, 0s);
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndDance 1.7s ease-in-out infinite;
+        }
+        @keyframes wuQuestionDance {
+          0%,100% { transform: translate3d(0,0,0) rotate(-2deg); }
+          20% { transform: translate3d(-8px,-12px,0) rotate(-3.5deg); }
+          40% { transform: translate3d(-5px,3px,0) rotate(2.5deg); }
+          60% { transform: translate3d(-10px,-13px,0) rotate(-3deg); }
+          80% { transform: translate3d(-4px,3px,0) rotate(2deg); }
+        }
+        @keyframes wuAnswerDance {
+          0%,100% { transform: translate3d(0,0,0) rotate(2deg); }
+          20% { transform: translate3d(8px,-12px,0) rotate(3.5deg); }
+          40% { transform: translate3d(5px,3px,0) rotate(-2.5deg); }
+          60% { transform: translate3d(10px,-13px,0) rotate(3deg); }
+          80% { transform: translate3d(4px,3px,0) rotate(-2deg); }
+        }
+        @keyframes wuLetterDanceLeft {
+          0%,100% { transform: translate3d(0,3px,0) rotate(-5deg) scale(1); }
+          25% { transform: translate3d(-2px,-21px,0) rotate(-8deg) scale(1.08); }
+          50% { transform: translate3d(0,4px,0) rotate(7deg) scale(.98); }
+          75% { transform: translate3d(-1px,-11px,0) rotate(-6deg) scale(1.04); }
+        }
+        @keyframes wuLetterDanceRight {
+          0%,100% { transform: translate3d(0,3px,0) rotate(5deg) scale(1); }
+          25% { transform: translate3d(2px,-21px,0) rotate(8deg) scale(1.08); }
+          50% { transform: translate3d(0,4px,0) rotate(-7deg) scale(.98); }
+          75% { transform: translate3d(1px,-11px,0) rotate(6deg) scale(1.04); }
+        }
+        @keyframes wuAndDance {
+          0%,100% { transform: translateY(1px) scale(1); }
+          20%,60% { transform: translateY(-10px) scale(1.04); }
+          40%,80% { transform: translateY(2px) scale(.98); }
+        }
+
+        /* Interview title slide: smaller, neatly paired QR cards framing the speaker. */
+        #cover .wu-cover-qr {
+          width: 150px;
+          bottom: 36px;
+          padding: 8px 9px 9px;
+          border-width: 1.5px;
+          border-radius: 14px;
+          box-shadow: 0 5px 14px rgba(0,0,0,.18);
+        }
+        #cover .wu-cover-qr-slides { left: 91px; right: auto; }
+        #cover .wu-cover-qr-cv { right: 91px; left: auto; }
+        #cover .wu-cover-qr-label {
+          font-size: 16px;
+          margin: 0 0 5px;
+          letter-spacing: .02em;
+        }
+        #cover .wu-cover-qr img { width: 128px; height: 128px; }
+
+        /* Faculty-interview Q&A: restrained, symmetric motion rather than bouncing letters. */
+        .qa-thanks-slide .qa-thanks-title.wu-dance-pair {
+          gap: .22em;
+        }
+        .qa-thanks-slide .wu-dance-word,
+        .qa-thanks-slide .wu-dance-and {
+          will-change: transform;
+        }
+        .qa-thanks-slide .wu-dance-letter {
+          animation: none !important;
+          transform: none !important;
+          will-change: auto;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionInterview 6.8s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerInterview 6.8s ease-in-out infinite;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndInterview 6.8s ease-in-out infinite;
+        }
+        @keyframes wuQuestionInterview {
+          0%, 18%, 78%, 100% { transform: translate(0,0) rotate(0deg); }
+          43%, 53% { transform: translate(-3px,-3px) rotate(-.35deg); }
+        }
+        @keyframes wuAnswerInterview {
+          0%, 18%, 78%, 100% { transform: translate(0,0) rotate(0deg); }
+          43%, 53% { transform: translate(3px,-3px) rotate(.35deg); }
+        }
+        @keyframes wuAndInterview {
+          0%, 18%, 78%, 100% { transform: translateY(0); }
+          43%, 53% { transform: translateY(-2px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .reveal .slides .qa-thanks-slide.present .wu-dance-question,
+          .reveal .slides .qa-thanks-slide.present .wu-dance-answer,
+          .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+            animation: none !important;
+          }
+        }
+
+        /* Interview cover: the QR codes and presenter share one dedicated footer row.
+           They stay in separate columns and never float over the title or name. */
+        #cover .wu-cover-footer {
+          position: relative;
+          display: grid;
+          grid-template-columns: 116px minmax(0, 1fr) 142px;
+          align-items: center;
+          column-gap: 26px;
+          box-sizing: border-box;
+          width: min(92%, 900px);
+          margin: 28px auto 0;
+          padding: 0 10px;
+          min-height: 130px;
+          clear: both;
+        }
+        #cover .wu-cover-footer .wu-cover-qr {
+          position: static !important;
+          inset: auto !important;
+          width: 142px;
+          max-width: 100%;
+          margin: 0;
+          padding: 6px 6px 7px;
+          border: 1.25px solid #e8c765;
+          border-radius: 12px;
+          background: #fffdfa;
+          box-shadow: 0 4px 12px rgba(0,0,0,.16);
+        }
+        #cover .wu-cover-footer .wu-cover-qr-slides { justify-self: start; }
+        #cover .wu-cover-footer .wu-cover-qr-cv { justify-self: end; }
+        #cover .wu-cover-footer .wu-cover-qr-label {
+          font-size: 18px;
+          font-weight: 800;
+          margin: 0 0 9px;
+          line-height: 1.15;
+        }
+        #cover .wu-cover-footer .wu-cover-qr img {
+          display: block;
+          width: 126px;
+          height: 126px;
+          max-width: 100%;
+          object-fit: contain;
+          border: 0;
+          margin: 0 auto;
+        }
+        #cover .wu-cover-presenter {
+          min-width: 0;
+          color: #ffffff;
+          font-family: inherit;
+          font-size: 0.84em;
+          font-weight: 400;
+          text-align: center;
+          white-space: nowrap;
+          line-height: 1.2;
+          align-self: center;
+        }
+        /* Interview closing: a visible but understated mirrored greeting. */
+        .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+          animation: wuQuestionInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+          animation: wuAnswerInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+          animation: wuAndInterviewRefined 4.6s ease-in-out infinite !important;
+        }
+        .reveal .slides .qa-thanks-slide.present .wu-dance-letter {
+          animation: none !important;
+          transform: none !important;
+        }
+        @keyframes wuQuestionInterviewRefined {
+          0%,100% { transform: translate3d(-1px,0,0) rotate(-.10deg); }
+          50% { transform: translate3d(-8px,-6px,0) rotate(-.65deg); }
+        }
+        @keyframes wuAnswerInterviewRefined {
+          0%,100% { transform: translate3d(1px,0,0) rotate(.10deg); }
+          50% { transform: translate3d(8px,-6px,0) rotate(.65deg); }
+        }
+        @keyframes wuAndInterviewRefined {
+          0%,100% { transform: translateY(0); }
+          50% { transform: translateY(-3px); }
+        }
+        /* Keep gentle motion even when reduced-motion is enabled, as requested.
+           For reduced-motion settings, minimize the distance further. */
+        @media (prefers-reduced-motion: reduce) {
+          .reveal .slides .qa-thanks-slide.present .wu-dance-question {
+            animation: wuQuestionInterviewRefined 7s ease-in-out infinite !important;
+          }
+          .reveal .slides .qa-thanks-slide.present .wu-dance-answer {
+            animation: wuAnswerInterviewRefined 7s ease-in-out infinite !important;
+          }
+          .reveal .slides .qa-thanks-slide.present .wu-dance-and {
+            animation: wuAndInterviewRefined 7s ease-in-out infinite !important;
+          }
+        }
+
+        /* Resume label only: compact KCFC-style dance inside the QR card. */
+        #cover .wu-cover-qr:has(.wu-resume-dance) {
+          overflow: hidden;
+        }
+        #cover .wu-resume-dance {
+          display: flex;
+          align-items: baseline;
+          justify-content: center;
+          gap: .25em;
+          white-space: nowrap;
+          transform-origin: 50% 85%;
+          will-change: transform;
+        }
+        #cover .wu-resume-word {
+          display: inline-flex;
+          align-items: baseline;
+          white-space: nowrap;
+        }
+        #cover .wu-resume-letter {
+          display: inline-block;
+          transform-origin: center 80%;
+          will-change: transform;
+        }
+        /* Keep the same rhythm with very small, contained movements. */
+        .reveal .slides #cover.present .wu-resume-dance {
+          animation: wuResumeWholeGroove 1.7s ease-in-out infinite;
+        }
+        .reveal .slides #cover.present .wu-resume-letter {
+          animation: wuResumeLetterGroove 1.15s ease-in-out infinite;
+          animation-delay: var(--wu-resume-delay, 0s);
+        }
+        @keyframes wuResumeWholeGroove {
+          0%, 100% { transform: translate3d(0, 0, 0) rotate(-.3deg); }
+          20%      { transform: translate3d(-.5px, -1px, 0) rotate(.5deg); }
+          40%      { transform: translate3d(.5px, .3px, 0) rotate(-.4deg); }
+          60%      { transform: translate3d(.5px, -1.3px, 0) rotate(.4deg); }
+          80%      { transform: translate3d(-.5px, .2px, 0) rotate(-.3deg); }
+        }
+        @keyframes wuResumeLetterGroove {
+          0%, 100% { transform: translate3d(0, .2px, 0) rotate(-1deg) scale(1); }
+          25%      { transform: translate3d(0, -2px, 0) rotate(1.5deg) scale(1.02); }
+          50%      { transform: translate3d(0, .3px, 0) rotate(-1deg) scale(.995); }
+          75%      { transform: translate3d(0, -1px, 0) rotate(1deg) scale(1.01); }
+        }
+        /* Final Q&A slide only: reveal the slides QR card when Thanks is clicked. */
+        .reveal .slides .qa-thanks-slide .qa-slides-qr {
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          box-sizing: border-box;
+          margin: 44px auto 0;
+          padding: 10px 12px 12px;
+          border: 2px solid #e8c765;
+          border-radius: 14px;
+          background: #fffdfa;
+          color: #142920;
+          text-align: center;
+          box-shadow: 0 5px 14px rgba(0,0,0,.18);
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr[hidden] {
+          display: none !important;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr:not([hidden]) + div {
+          display: none;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr-label {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 24px;
+          font-weight: 800;
+          line-height: 1.15;
+          margin: 0 0 8px;
+        }
+        .reveal .slides .qa-thanks-slide .qa-slides-qr img {
+          display: block;
+          width: min(250px, 29vh, 70vw);
+          height: auto;
+          aspect-ratio: 1 / 1;
+          max-width: none;
+          max-height: none;
+          margin: 0;
+          padding: 0;
+          object-fit: contain;
+          background: #fff;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+	</style>
+
+  </head>
+
+  <body onload="startTime(); startBubbleAnimation();">
+    <div id="bubbleLayer" aria-hidden="true"><canvas id="bubbleCanvas"></canvas></div>
+    <div aria-label="Flying bird with Thanks label" class="flying-flyer" role="img" tabindex="0" title="Thanks">
+      <span class="flyer-bird-bob">
+        <span class="flyer-bird-art">
+          <svg aria-hidden="true" class="flyer-bird-svg" viewBox="0 0 164 92" xmlns="http://www.w3.org/2000/svg">
+            <g class="flyer-tail">
+              <path d="M48 52 14 38 29 58 8 67 49 66Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <path d="M43 57C51 31 76 19 104 27c21 6 34 22 31 38-4 18-25 24-52 18-25-5-43-14-40-26Z" fill="#00543d" stroke="#003527" stroke-width="4"/>
+            <path d="M100 30c5-14 20-20 32-13 10 6 13 19 7 29-6 9-18 12-28 6-8-5-12-13-11-22Z" fill="#00543d" stroke="#003527" stroke-width="4"/>
+            <g class="flyer-wing flyer-wing-back">
+              <path d="M68 47C57 24 70 7 91 18c12 6 18 20 15 35-12-5-25-7-38-6Z" fill="#fff7c8" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <g class="flyer-wing flyer-wing-front">
+              <path d="M72 54c6-21 25-31 42-20 11 7 14 20 8 33-14-8-31-12-50-13Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="4"/>
+            </g>
+            <path d="m140 30 20 8-20 9Z" fill="#f2c94c" stroke="#003527" stroke-linejoin="round" stroke-width="3"/>
+            <circle cx="127" cy="28" r="6" fill="#ffffff"/>
+            <circle class="flyer-bird-pupil" cx="129" cy="28" r="3" fill="#003527"/>
+            <path d="M92 72c11 4 20 4 28 0" fill="none" stroke="#f2c94c" stroke-linecap="round" stroke-width="4"/>
+          </svg>
+          <span class="flyer-bird-label">Thanks</span>
+        </span>
+      </span>
+    </div>
+    <div class="reveal" >
+      <div class="top-header">
+        <div class="top-header-left">
+          <button type="button" class="fullscreen-button" id="fullscreenButton" aria-label="Enter fullscreen" title="Enter fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 4H4v4 M16 4h4v4 M4 16v4h4 M20 16v4h-4" />
+            </svg>
+          </button>
+        </div>
+        <div class="top-header-right">
+          <div class="header-badge" id="realtimeclock"></div>
+        </div>
+      </div>
+      <div class="slides">
+
+  <div class="me">Xinxing Wu</div>
+  
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown id="cover"><textarea data-template>
+<!--<p class='titlep'>&nbsp;</p>-->
+# Introduction to Lean 4 and Formal Verification
+<hr>
+
+<div class="wu-cover-footer" aria-label="Presentation resources and presenter">
+
+<div class="wu-cover-presenter">Xinxing Wu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>Email</strong>: <a href="mailto:xinxing.wu@kysu.com">xinxing.wu@kysu.com</a> <br><br><div style="font-size: 22px;"><strong>Slides </strong><span style="color: blue;"><a href="https://xinxingwu-uk.github.io/Wu/" target="_blank">https://xinxingwu-uk.github.io/Wu/</a></span> <div style="font-size: 15px;">(<strong>Google Chrome</strong> recommended. Display issues? See <a href="./files/Note.html" target="_blank">Link</a>)</div> <br> <strong>Tool 1</strong>  <a href="https://colab.research.google.com/" target="_blank">Google Colab</a> 
+<br> <strong>Tool 2</strong>  <a href="https://live.lean-lang.org/" target="_blank">Lean Web</a>  
+
+</div></div>
+
+<br>
+  <div class="wu-cover-qr wu-cover-qr-slides">
+  <div class="wu-cover-qr-label wu-resume-dance" aria-label="Wu's Resume"><span class="wu-resume-word"><span class="wu-resume-letter" style="--wu-resume-delay:-0.00s">O</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.14s">f</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.28s">f</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.42s">i</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.56s">c</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.70s">e</span></span><span class="wu-resume-word"><span class="wu-resume-letter" style="--wu-resume-delay:-0.84s">T</span><span class="wu-resume-letter" style="--wu-resume-delay:-0.98s">i</span><span class="wu-resume-letter" style="--wu-resume-delay:-1.12s">m</span><span class="wu-resume-letter" style="--wu-resume-delay:-1.26s">e</span></span></div>
+  <img src="./images/qr.png" alt="Slides QR code placeholder">
+  </div>
+
+<!--
+  <div class="wu-cover-qr wu-cover-qr-slides">
+  <div class="wu-cover-qr-label">Slides</div>
+  <img src="cvqr.png" alt="Slides QR code placeholder">
+  </div>
+--> 
+
+</div></textarea></section>
+
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown><textarea data-template>
+## Outline
+
+[<p class="hover-underline-animation"><strong>Introduction</strong></p>](#/ch1)<br>
+[<p class="hover-underline-animation"><strong>Your first Lean file</strong></p>](#/ch2)<br>
+[<p class="hover-underline-animation"><strong>Boolean rules</strong></p>](#/ch3)<br>
+</textarea></section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown><textarea data-template>
+## Outline (Cont.)
+
+[<p class="hover-underline-animation"><strong>Proofs in Lean</strong></p>](#/ch4)<br>
+[<p class="hover-underline-animation"><strong>In-class challenge</strong></p>](#/ch5)<br>
+[<p class="hover-underline-animation"><strong>Lab and review</strong></p>](#/ch6)<br>
+[<p class="hover-underline-animation"><strong>Summary</strong></p>](#/ch7)
+
+</textarea></section>
+
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section data-markdown><textarea data-template>
+<div id="roundbox">
+<div class="svm-crawling-centipede">
+
+- **Topic**: Introduction to Lean 4 and Formal Verification Syllabus acknowledgement and introductions.
+- **In-class example**: Use the pizza-counter example to compare Boolean AND and OR rules, test all four input combinations, and verify a corrected rule in Lean 4.
+- **Assignment**: Lab Repair the equipment-desk borrowing rule, record tests, write an argument, and complete a formal proof in Lab.lean.
+</div>
+</div>
+
+</textarea></section>
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+
+<section data-markdown id="ch1" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Introduction</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="definition-com-container">
+  <div class="definition-com-title">A quick joke</div>
+  <div class="definition-com-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+Why did the mathematician put the pizza dough next to the computer?
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q1">Show the punchline</button>
+<div id="answer-q1" class="answer-box"> He was waiting for the proof to finish.
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">What will Lean check?</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-crawling-spider">
+
+- Lean 4 is a programming language and a proof assistant. We can run a rule on examples and prove a statement about every input it covers.
+
+	- Write a function and inspect its type.
+	- Find a counterexample and repair the rule.
+	- Translate a short argument into a checked proof.
+</div>
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch2" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Your first Lean file</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="definition-container">
+  <div class="definition-title">Option 1: Using Lean Web</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-flying-mosquito">
+
+- Open  <a href="https://live.lean-lang.org/" rel="noopener" target="_blank"><b>Lean Web</b></a> in a second tab. Wait for the editor and Infoview to load.
+
+- Download <a href="./files/Preliminary_Lab/Class.lean" download>Class.lean</a>. Open it in a text editor. Paste the whole file into a fresh Lean editor.
+
+- Select the first #eval line.
+</div>
+</div>
+
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Option 2: Using VS Code</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-jumping-cricket">
+
+- If you already have Lean 4 and its VS Code extension, open <b>Class.lean</b> in a Lean project. The first line imports the standard library.
+
+<pre><code class="language-plaintext">
+import Std
+#eval 3 * 8
+</code></pre>
+
+<div class="roundbox">The expected value is <b>24</b>. Use <a href="https://lean-lang.org/install/" rel="noopener" target="_blank"><b>Lean 4 setup</b></a> for installation help.
+</div>
+</div>
+
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Your first Lean file</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig1.png" alt="Description" style="width: 100%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Your first Lean file</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig2.png" alt="Description" style="width: 100%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+- The easiest way for beginners is to use the online Lean playground without installing anything.
+
+- Online Lean Editor: https://live.lean-lang.org/
+
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-crawling-spider">
+
+- **Information** shows a result or a type.
+- A **warning** may flag an unfinished proof. The four sorry lines in Class.lean deliberately leave work for you.
+- An **error** marks something Lean cannot accept. Start with the first error.
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Question</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-flying-mosquito">
+
+- Predict what each command asks Lean to display.
+
+<pre><code class="language-plaintext">#eval 3 * 8
+#check (24 : Nat)
+#check true
+#check (2 + 2 = 4)
+</code></pre>
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<table><tr><th>Type</th><th>Example</th><th>Meaning</th></tr><tr><td>Nat</td><td>24</td><td>A nonnegative integer</td></tr><tr><td>Bool</td><td>true</td><td>A Boolean value</td></tr><tr><td>Prop</td><td>2 + 2 = 4</td><td>A claim we can prove</td></tr></table>
+
+<br>
+
+- <div class="roundbox">The statement <b>2 + 2 = 5</b> also has type Prop. What would Lean say if we asked for a proof?</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig3.png" alt="Description" style="width: 100%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-flying-fly">
+
+In Lean 4, **#check** is a command used to check the type of an expression. It does not evaluate an expression or prove whether a mathematical statement is true or false.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- The expected results are:
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 28px;">
+  <tr>
+    <th>Lean Command</th>
+    <th>Output</th>
+    <th>Explanation</th>
+  </tr>
+  <tr>
+    <td><code>#check (24 : Nat)</code></td>
+    <td><code>24 : Nat</code></td>
+    <td>24 is a natural number.</td>
+  </tr>
+  <tr>
+    <td><code>#check true</code></td>
+    <td><code>true : Bool</code></td>
+    <td><code>true</code> is a Boolean value.</td>
+  </tr>
+  <tr>
+    <td><code>#check (2 + 2 = 4)</code></td>
+    <td><code>2 + 2 = 4 : Prop</code></td>
+    <td>It is a proposition.</td>
+  </tr>
+  <tr>
+    <td><code>#check (2 + 2 = 5)</code></td>
+    <td><code>2 + 2 = 5 : Prop</code></td>
+    <td>It is also a proposition.</td>
+  </tr>
+</table>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+Interesting question: Why does Lean accept 2 + 2 = 5?
+<canvas class="fireCanvas"></canvas>
+</div>
+
+- Because **#check** only checks whether the expression is well-typed. Both true and false mathematical statements belong to the type Prop (proposition).
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Use **#eval** to evaluate expressions
+- Unlike **#check**, the #eval command computes a result.
+
+```
+#eval 24
+#eval 2 + 2
+#eval true
+#eval (2 + 2 == 4)
+#eval (2 + 2 == 5)
+```
+
+Expected output:
+
+```
+24
+4
+true
+true
+false
+```
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig4.png" alt="Description" style="width: 100%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Notice the difference between = and ==.
+
+<br>
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 28px;">
+  <tr>
+    <th>Operator</th>
+    <th>Meaning</th>
+    <th>Result Type</th>
+  </tr>
+  <tr>
+    <td><code>=</code></td>
+    <td>Mathematical equality</td>
+    <td><code>Prop</code></td>
+  </tr>
+  <tr>
+    <td><code>==</code></td>
+    <td>Boolean equality comparison</td>
+    <td><code>Bool</code></td>
+  </tr>
+</table>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Use Lean to prove mathematical statements
+
+Now, instead of simply checking or evaluating a statement, we can ask Lean to verify a mathematical proof.
+
+<hr>
+
+**Example 1**: A correct statement
+
+```
+theorem example1 : 2 + 2 = 4 := by
+  rfl
+```
+
+- rfl stands for reflexivity. Lean can compute both sides and verify that they are equal.
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 2**: An incorrect statement
+
+```
+theorem example2 : 2 + 2 = 5 := by
+  rfl
+```
+
+<br>
+
+Proof rejected: Lean cannot accept this proof because the two sides are not equal.
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 3**: Prove that a statement is false
+```
+theorem example3 : 2 + 2 ≠ 5 := by
+  decide
+```
+
+<br>
+
+Proof accepted: The decide tactic uses a decision procedure to prove a decidable proposition.
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 28px;">
+  <tr>
+    <th>Command</th>
+    <th>Purpose</th>
+    <th>Question</th>
+  </tr>
+  <tr>
+    <td><code>#check</code></td>
+    <td>Type checking</td>
+    <td>What is it?</td>
+  </tr>
+  <tr>
+    <td><code>#eval</code></td>
+    <td>Computation</td>
+    <td>What is its value?</td>
+  </tr>
+  <tr>
+    <td><code>theorem</code></td>
+    <td>Mathematical proof</td>
+    <td>Can we prove it?</td>
+  </tr>
+</table>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+- Lean is both a programming language and a mathematical theorem prover.
+
+- A traditional programming language helps us calculate answers. Lean also allows us to construct and formally verify mathematical proofs.
+
+- The examples above use standard Lean 4 syntax and require no additional imports. The outputs are expected results;.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Why?</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Imagine that you spend 10 years solving a famous mathematical problem, such as the Riemann Hypothesis, and finally write a 500-page mathematical proof.
+
+<br>
+
+<br>
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+How can you convince everyone that every step of your proof is correct?
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Why?</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Human mathematicians may make mistakes when reviewing it.
+- A small logical error could invalidate the entire proof.
+- Other researchers may spend years verifying your results.
+- Generative AI may produce convincing but incorrect mathematical arguments.
+
+<br>
+
+<br>
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+Lean provides a way to verify mathematical proofs automatically and rigorously.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Why Lean is important for artificial intelligence?
+
+	- Generative AI can generate mathematical proofs, but it can also hallucinate.
+
+	- By combining AI with Lean, we can create a system in which AI generates candidate proofs and Lean verifies them.
+   </div>
+</div>
+
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig5.png" alt="Description" style="width: 70%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+- This approach is particularly important for trustworthy AI, automated theorem proving, and AI agents for mathematical discovery.
+
+- Real-world examples include Google DeepMind's AlphaProof and the Lean-based mathematical reasoning model DeepSeek-Prover.
+<canvas class="fireCanvas"></canvas>
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Why?</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Why computer science students should learn Lean?
+
+<br>
+
+<br>
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+Lean is useful far beyond the Riemann Hypothesis.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 28px;">
+  <tr>
+    <th>Application</th>
+    <th>What Lean Can Help Verify</th>
+  </tr>
+  <tr>
+    <td>Mathematics</td>
+    <td>Mathematical theorems and proofs</td>
+  </tr>
+  <tr>
+    <td>Algorithms</td>
+    <td>Algorithm correctness</td>
+  </tr>
+  <tr>
+    <td>Cryptography</td>
+    <td>Mathematical security properties</td>
+  </tr>
+  <tr>
+    <td>Cybersecurity</td>
+    <td>Security protocols</td>
+  </tr>
+  <tr>
+    <td>Software engineering</td>
+    <td>Program correctness</td>
+  </tr>
+  <tr>
+    <td>Artificial intelligence</td>
+    <td>AI-generated mathematical proofs</td>
+  </tr>
+  <tr>
+    <td>Scientific research</td>
+    <td>Formally expressed mathematical results</td>
+  </tr>
+</table>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- The motivation for learning Lean in COS 533: 
+	- Programming: Teach computers how to calculate.
+	- Artificial intelligence: Teach computers how to discover solutions.
+	- Lean: Teach computers how to verify mathematical reasoning.
+
+<div id="learnedSummaryBox" style="
+  position:relative;
+  text-align:center;
+  border:1px solid #444;
+  border-radius:10px;
+  padding:10px 12px;
+">
+
+We are not learning Lean to solve the Riemann Hypothesis. We are learning Lean because the future of mathematics, computer science, cryptography, and trustworthy AI increasingly requires not only finding solutions but also proving that those solutions are correct.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Note</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div style="text-align: center;">
+
+<img src="./images/fig5.png" alt="Description" style="width: 70%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 1</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 1**. There are infinitely many prime numbers
+
+**Interesting question**: If we had a powerful computer that could generate prime numbers forever, would it eventually run out of prime numbers?
+
+**Mathematical statement**: For every natural number $n$, there exists a prime number $p$ greater than $n$.
+$$
+\forall n\in\mathbb N,\quad \exists p>n,\quad p\text{ is prime}
+$$
+
+- Idea behind Euclid's proof: Suppose we have a finite list of all prime numbers. Multiply them together and add 1.
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 1</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Ask Generative AI: Prove that there are infinitely many prime numbers using Lean 4 and Mathlib.
+
+- Lean verification:
+
+```
+import Mathlib
+
+theorem infinite_primes (n : ℕ) :
+    ∃ p : ℕ, n < p ∧ Nat.Prime p := by
+  obtain ⟨p, hp, hprime⟩ :=
+    Nat.exists_infinite_primes (n + 1)
+  exact ⟨p, by omega, hprime⟩
+```
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 1</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Learning objective: Prime numbers, existential quantifiers, and mathematical proof.
+
+- Real-world connection: Prime numbers are fundamental to RSA cryptography.
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 2</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 2**. Pythagorean theorem
+
+**Interesting question**: How can we calculate the distance between two locations without directly measuring it?
+
+For a right triangle, the relationship between its three sides is given by the Pythagorean theorem.
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 2</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Ask Generative AI: Use Lean to verify the Pythagorean relationship for a right triangle with sides 3, 4, and 5.
+
+```
+import Mathlib
+
+theorem pythagorean_345 :
+    (3 : ℕ)^2 + 4^2 = 5^2 := by
+  norm_num
+```
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 2</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Now ask AI to prove the general theorem for two perpendicular vectors.
+
+```
+import Mathlib
+
+theorem pythagorean_general
+    {V : Type*}
+    [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V]
+    (u v : V)
+    (h : inner ℝ u v = 0) :
+    ‖u + v‖ ^ 2 = ‖u‖ ^ 2 + ‖v‖ ^ 2 := by
+  rw [norm_add_sq_real, h]
+  ring
+```
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 2</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Learning objective: Understand the difference between verifying a numerical example and proving a general theorem.
+
+- Real-world connection: GPS, computer graphics, robotics, and game development.
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 3</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 3**. De Morgan's laws
+
+**Interesting question**: Is saying "I do not like both coffee and tea" the same as saying "I do not like coffee and I do not like tea"?
+
+Not necessarily.
+
+One of De Morgan's laws states:
+$$
+\neg(P\land Q)\iff(\neg P\lor\neg Q)
+$$
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Try - Example 3</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+- Ask Generative AI: Prove De Morgan's law using Lean.
+
+```
+import Mathlib
+
+theorem de_morgan (P Q : Prop) :
+    ¬(P ∧ Q) ↔ (¬P ∨ ¬Q) := by
+  classical
+  tauto
+```
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 3</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+**Learning objective**: Propositional logic and logical equivalence.
+
+**Real-world connection**: Programming conditions, digital circuits, databases, and security policies.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 4</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 4**. Caesar cipher: Encryption and decryption
+
+**Interesting question**: If Alice sends Bob an encrypted message, can Bob always recover the original message using the correct key?
+
+The Caesar cipher shifts each letter by a fixed number of positions.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 4</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+Mathematical statement:
+$$
+E_k(m)=(m+k)\bmod 26
+$$
+
+$$
+D_k(c)=(c-k)\bmod 26
+$$
+
+We want to prove:
+$$
+D_k(E_k(m))=m
+$$
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 4</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Ask Generative AI: Implement Caesar cipher encryption and decryption in Lean and prove that decryption always recovers the original letter.
+
+```
+import Mathlib
+
+def encrypt (m k : ZMod 26) : ZMod 26 :=
+  m + k
+
+def decrypt (c k : ZMod 26) : ZMod 26 :=
+  c - k
+
+theorem caesar_correct (m k : ZMod 26) :
+    decrypt (encrypt m k) k = m := by
+  simp [encrypt, decrypt]
+```
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 4</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+Learning objective: Modular arithmetic and encryption correctness.
+
+Important: Correct encryption and decryption do not necessarily mean an encryption algorithm is secure.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 5</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+**Example 5**. Password authentication
+
+**Interesting question**: Can an incorrect password ever grant access to a system?
+
+Suppose a simple authentication system grants access only when the entered password matches the correct password.
+
+**Security property**: If the entered password is different from the correct password, access must be denied.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try - Example 5</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Ask Generative AI: Implement a simple authentication function and prove that an incorrect password cannot grant access.
+
+```
+import Mathlib
+
+def authenticate (entered correct : String) : Bool :=
+  entered == correct
+
+theorem wrong_password_denied
+    (entered correct : String)
+    (h : entered ≠ correct) :
+    authenticate entered correct = false := by
+  simp [authenticate, h]
+```
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+```
+def slices (boxes : Nat) : Nat :=
+  boxes * 8
+#check slices
+#eval slices 3
+```
+
+<br>
+
+- The first Nat gives the input type and the second gives the output type. The rule follows :=.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+```
+def slices (boxes : Nat) : Nat :=
+  boxes * 8
+#check slices
+#eval slices 3
+```
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 28px;">
+  <tr>
+    <th>Statement</th>
+    <th>Meaning</th>
+  </tr>
+  <tr>
+    <td><code>def</code></td>
+    <td>Keyword used to define a function or value.</td>
+  </tr>
+  <tr>
+    <td><code>slices</code></td>
+    <td>Name of the function.</td>
+  </tr>
+  <tr>
+    <td><code>boxes</code></td>
+    <td>Input parameter representing the number of pizza boxes.</td>
+  </tr>
+  <tr>
+    <td><code>boxes : Nat</code></td>
+    <td>The input must be a natural number (0, 1, 2, 3, ...).</td>
+  </tr>
+  <tr>
+    <td><code>: Nat</code></td>
+    <td>The return type of the function is a natural number.</td>
+  </tr>
+  <tr>
+    <td><code>:=</code></td>
+    <td>Introduces the definition or implementation of the function.</td>
+  </tr>
+  <tr>
+    <td><code>boxes * 8</code></td>
+    <td>Function body: multiply the number of boxes by 8.</td>
+  </tr>
+</table>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+Mathematically, we are defining a function:
+$$
+f(x)=8x,\quad x\in\mathbb{N}
+$$
+
+<div style="text-align: center;">
+
+<img src="./images/fig6.png" alt="Description" style="width: 70%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+```
+#check slices
+```
+
+Output
+
+```
+slices (boxes : Nat) : Nat
+```
+
+In this example, Lean tells us that:
+- The function name is slices.
+- The input type is Nat.
+- The output type is Nat.
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+The function type can also be represented as:
+$$
+\text{Nat}\rightarrow\text{Nat}
+$$
+
+<div style="text-align: center;">
+
+<img src="./images/fig7.png" alt="Description" style="width: 70%; height: auto;">
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+```
+#eval slices 3
+```
+
+Output
+
+```
+24
+```
+
+Lean performs the following computation:
+
+```
+slices 3
+= 3 * 8
+= 24
+```
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Try by yourself</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+- Unlike Python or C++, Lean does not require parentheses around function arguments.
+
+
+<table border="1" cellpadding="8" cellspacing="0" style="font-size: 2s8px;">
+  <tr>
+    <th>Language</th>
+    <th>Function Call</th>
+  </tr>
+  <tr>
+    <td>Python</td>
+    <td><code>slices(3)</code></td>
+  </tr>
+  <tr>
+    <td>C++</td>
+    <td><code>slices(3)</code></td>
+  </tr>
+  <tr>
+    <td>Java</td>
+    <td><code>slices(3)</code></td>
+  </tr>
+  <tr>
+    <td>Lean</td>
+    <td><code>slices 3</code></td>
+  </tr>
+</table>
+
+
+<a href="./files/Preliminary_Lab/Lean4-Basic-Syntax.html" target="_blank" rel="noopener noreferrer">Lean</a>
+
+
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+<div class="definition-title">Try by yourself</div>
+<div class="definition-shadebox">
+<div style="width: 800px;"></div>
+<p>A late delivery brings five boxes. The team also wants to know what happens if no boxes arrive.</p>
+<ol>
+<li>Add <b>#eval slices 5</b> below the definition.</li>
+<li>Predict and check <b>#eval slices 0</b>.</li>
+<li>Try <b>#eval slices true</b>. Read the first error and remove that line.</li>
+</ol>
+<div class="practice-timer" data-seconds="60">
+<b><span data-readout style="font-size:36px;">01:00</span></b>
+&nbsp;
+<a href="#start" role="button" target="_self"><b>Start</b></a>
+&nbsp;
+<a href="#reset" role="button" target="_self">Reset</a>
+</div>
+</div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch3" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Boolean rules</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="question-container">
+  <div class="question-title">Maya finds the rule</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-web-spider">
+
+```
+def oldRule (ticket badge : Bool) : Bool :=
+  ticket || badge
+```
+
+- Each input is either true or false. The expression || means inclusive OR. One true input is enough.
+
+
+<div id="roundbox">
+
+The mascot has a ticket and no badge. Predict oldRule true false.
+
+</div>
+
+</div>
+  </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Maya finds the rule</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="svm-crawling-centipede">
+
+
+```
+def oldRule (ticket badge : Bool) : Bool :=
+  ticket || badge
+
+#eval oldRule false false
+#eval oldRule true true
+#eval oldRule true false
+```
+
+- Which result violates the sign?
+</div>
+  </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Require both items</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-flying-fly">
+
+```
+def mayServe (ticket badge : Bool) : Bool :=
+  ticket && badge
+```
+
+- The operator && means AND. It returns true only when both inputs are true.
+
+<div id="roundbox">
+
+What happens now if a student brings a badge but forgets the ticket?
+</div>
+</div>
+
+  </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">A first checked proof</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-jumping-cricket">
+
+<p>The mascot’s ticket is valid. The badge is missing.</p><pre><code class="language-plaintext">example : mayServe true false = false := by
+  rfl</code></pre><p><b>example</b> asks Lean to check an unnamed proof. <b>by</b> starts the proof. A tactic is an instruction that advances a proof.</p><div class="roundbox">Here <b>rfl</b> works because both sides reduce to false.</div>
+  </div>
+</div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">One claim for every ticket</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-web-spider">
+
+<pre><code class="language-plaintext">theorem noBadge (ticket : Bool) :
+    mayServe ticket false = false := by
+  sorry</code></pre><p>A <b>theorem</b> gives the result a name. The variable <b>ticket</b> may be either Boolean value.</p><div class="roundbox">Put the cursor just after <b>by</b>. What is the goal before Lean reaches the placeholder?</div>
+  </div>
+</div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Read a goal</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-flying-fly">
+<pre><code class="language-plaintext">ticket : Bool
+⊢ mayServe ticket false = false</code></pre><ul><li>Above <b>⊢</b> you can see the input or assumptions available to you.</li><li>After <b>⊢</b> you can see what remains to prove.</li></ul><div class="roundbox">This is the proof state shown by Lean. Only type tactics into the proof.</div>
+  </div>
+</div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Split into two cases</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-crawling-spider">
+
+<p>Replace the first <b>sorry</b> with <b>cases ticket</b>. Lean now asks you to finish two goals.</p><pre><code class="language-plaintext">⊢ mayServe false false = false
+
+⊢ mayServe true false = false</code></pre><div class="roundbox">Each line is a concrete equality. Which tactic closed the concrete equality a moment ago?</div>
+  </div>
+</div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Finish both branches</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">theorem noBadge (ticket : Bool) :
+    mayServe ticket false = false := by
+  cases ticket
+  · rfl
+  · rfl</code></pre><p>Each <b>·</b> focuses on one goal. Copy the dot from the symbol line near the top of Class.lean. Indent both bullets equally.</p><div class="roundbox">Check that the warning for <b>noBadge</b> has disappeared.</div>
+  </div>
+</div>
+
+</textarea></section>
+
+</section>
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch4" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Proofs in Lean</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="question-container">
+  <div class="question-title">The receipt printer</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<p>The scanner sends a ticket check first and a badge check second. The printer expects a badge check first and a ticket check second.</p>
+
+<div id="roundbox">The vendor offers a new printer for $533. Maya asks whether the same two pieces of evidence can simply change places.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">From values to claims</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<table><tr><th>Symbol</th><th>Read it aloud</th></tr><tr><td>T</td><td>The student has a valid ticket.</td></tr><tr><td>B</td><td>The student has a valid badge.</td></tr><tr><td>T ∧ B</td><td>Both claims hold.</td></tr><tr><td>T → B</td><td>Given a proof of T, we can prove B.</td></tr></table><div id="roundbox">The last line illustrates an implication. A ticket by itself gives us no evidence of a badge.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Bool and Prop</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">ticket &amp;&amp; badge       -- a Boolean expression
+T ∧ B                 -- a proposition</code></pre><p>For the first line, <b>ticket</b> and <b>badge</b> are Bool values. For the second line, <b>T</b> and <b>B</b> are propositions.</p><div id="roundbox">Running the first line gives a Boolean. To prove the second line, supply evidence for both claims.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">A proof in one sentence</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+Assume that a student has a ticket and a badge. Can you conclude that the student has a ticket?
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q2">Show answer</button>
+<div id="answer-q2" class="answer-box"> Yes. The first part of the assumption gives the ticket. In symbols, the statement is <b>T ∧ B → T
+</div>
+
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Bring in an assumption</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext" style="white-space:pre-wrap;overflow-wrap:anywhere">theorem ticketPart (T B : Prop) : T ∧ B → T := by
+  intro h
+  exact h.left</code></pre><p>Move the cursor to the end of <b>intro h</b>. At that point Lean has named the assumption <b>h</b>.</p><div id="roundbox">Available evidence is <b>h : T ∧ B</b>. The goal is now <b>⊢ T</b>.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Reverse the order on paper</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<p><b>Prove T ∧ B → B ∧ T.</b></p><ol><li>Assume both claims and call that evidence h.</li><li>The second part of h gives B. The first part gives T.</li><li>Combine B and T in the order the printer needs.</li></ol><div id="roundbox">How many goals should Lean give us when we start proving B ∧ T?</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Build a conjunction</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">theorem swapChecks (T B : Prop) :
+    T ∧ B → B ∧ T := by
+  intro h
+  constructor</code></pre><p>This is an unfinished proof. <b>constructor</b> splits the target B ∧ T into two goals, in order.</p><div id="roundbox"><b>First</b>   ⊢ B      <b>Second</b>   ⊢ T</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">The printer accepts the proof</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">theorem swapChecks (T B : Prop) :
+    T ∧ B → B ∧ T := by
+  intro h
+  constructor
+  · exact h.right
+  · exact h.left</code></pre><div id="roundbox">The first target is B, so the first bullet uses the right side of the assumption. The second target is T.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Debug the first bullet</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+<p>A classmate sees <b>h : T ∧ B</b> and the goal <b>⊢ B</b>. They try the following line.</p><pre><code class="language-plaintext">exact h.left</code></pre><p>What type did they provide? What type did Lean request?</p>
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q3">Show answer</button>
+<div id="answer-q3" class="answer-box"> They supplied T. Lean needs B. Change this line to <b>exact h.right</b> and leave the statement alone.
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Which move comes next?</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<table><tr><th>What you see</th><th>One useful move</th></tr><tr><td>A goal P → Q</td><td>intro h</td></tr><tr><td>A goal P ∧ Q</td><td>constructor</td></tr><tr><td>A matching proof h</td><td>exact h</td></tr><tr><td>A Boolean input b</td><td>cases b</td></tr><tr><td>Equal after computation</td><td>rfl</td></tr></table>
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch5" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">In-class challenge</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="definition-container">
+  <div class="definition-title">A receipt needs a rule</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<p>Let <b>R</b> mean that a receipt is available. The printer supplies a rule named <b>issue</b>.</p><pre><code class="language-plaintext">issue : B ∧ T → R
+h : T ∧ B
+⊢ R</code></pre><div id="roundbox">We need R. Which input does the rule require? What is different about the evidence in h?</div>
+   </div>
+</div>
+
+
+
+
+
+<div class="question-container">
+  <div class="question-title">Work backward with apply</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+When a rule concludes exactly what we need, <b>apply</b> asks us to prove its input.
+
+<pre><code class="language-plaintext">apply issue</code></pre><table><tr><th>Before</th><th>After</th></tr><tr><td>⊢ R</td><td>⊢ B ∧ T</td></tr></table>
+
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q4">Show answer</button>
+<div id="answer-q4" class="answer-box"> We already proved that h can be rearranged. Use <b>swapChecks T B h</b> to supply B ∧ T.
+</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Use the earlier theorem</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">theorem issueReceipt (T B R : Prop)
+    (issue : B ∧ T → R) : T ∧ B → R := by
+  intro h
+  apply issue
+  exact swapChecks T B h</code></pre><div class="roundbox">Replace the third <b>sorry</b>. Inspect the target after each tactic. The last line uses the theorem you just finished.</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Keep a copy of the badge</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<p>The printer must now provide a receipt <b>and</b> retain proof of the badge. The input still arrives in ticket-first order.</p><pre><code class="language-plaintext">theorem keepBadge (T B R : Prop)
+    (issue : B ∧ T → R) : T ∧ B → R ∧ B := by
+  sorry</code></pre><div id="roundbox">First write a three-sentence proof. Then replace the last placeholder in Class.lean.</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+<div class="definition-title">Challenge</div>
+<div class="definition-shadebox">
+<div style="width: 800px;"></div>
+<div style="width:800px"></div>
+<ol><li>Introduce the evidence. Split the goal into R and B.</li><li>For R, use the printer rule. Supply its two inputs in the required order.</li><li>For B, use the original evidence again. Compare your paper argument with each tactic.</li></ol>
+
+<div class="practice-timer" data-seconds="60">
+<b><span data-readout style="font-size:36px;">01:00</span></b>
+&nbsp;
+<a href="#start" role="button" target="_self"><b>Start</b></a>
+&nbsp;
+<a href="#reset" role="button" target="_self">Reset</a>
+</div>
+</div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">One complete proof</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">theorem keepBadge (T B R : Prop)
+    (issue : B ∧ T → R) : T ∧ B → R ∧ B := by
+  intro h
+  constructor
+  · apply issue
+    constructor
+    · exact h.right
+    · exact h.left
+  · exact h.right</code></pre><p>The inner bullets give B and T to the printer. The last outer bullet keeps B.</p>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">A shorter proof</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">example (T B R : Prop) (issue : B ∧ T → R) :
+    T ∧ B → R ∧ B := by
+  intro h
+  constructor
+  · exact issueReceipt T B R issue h
+  · exact h.right</code></pre><div id="roundbox">The earlier theorem handles the whole receipt branch. What had to be proved in order to reuse it?</div>
+   </div>
+</div>
+
+
+
+<div class="question-container">
+  <div class="question-title">Check what you proved</div>
+  <div class="question-shadebox">
+  <div style="width: 800px;"></div>
+
+<pre><code class="language-plaintext">#check keepBadge
+#print axioms keepBadge</code></pre><p>The first command reports the theorem’s type. The second reports the axioms the proof depends on. A remaining <b>sorry</b> can introduce <b>sorryAx</b>.</p><div id="roundbox">For the completed example, Lean reports no axioms. The printer rule is still an explicit hypothesis.</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Would you buy the printer?</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+
+<div class="shadeboxAnt">
+
+Maya shows the director the proof. The same evidence can be rearranged. The director asks whether that proves the old printer will never jam.
+<canvas class="fireCanvas"></canvas>
+
+   </div><button type="button" class="reveal-btn" data-answer="answer-q5">Show answer</button>
+<div id="answer-q5" class="answer-box"> No. The proof uses the rule <b>B ∧ T → R</b> as an assumption. A hardware test would have to establish that the printer honors it.
+</div>
+
+
+   </div>
+</div>
+
+</textarea></section>
+
+</section>
+
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+<section>
+<section data-markdown id="ch6" class="center"><textarea data-template>
+
+<p class="definition-rainbow-title">Lab and review</p>
+
+</textarea></section>
+
+<section data-markdown data-separator="^\n\n\n"><textarea data-template>
+
+<div class="definition-container">
+  <div class="definition-title">Lab. The equipment desk</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-crawling-spider">
+
+- A student may borrow a kit only with both a reservation and completed training. Staff can prepare a kit as soon as training is complete.
+
+- Download <a href="./files/Preliminary_Lab/Lab.lean" download>Lab.lean</a> and open it in a fresh editor. Write your code, short argument and formal proof in that same file.
+</div>
+   </div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">A. Repair the program</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-flying-mosquito">
+<pre><code class="language-plaintext">def canBorrow
+    (reserved trained : Bool) : Bool :=
+  reserved || trained</code></pre><ol><li>Record all four test results before editing.</li><li>Explain one mismatch with the desk policy.</li><li>Repair the rule. Run the tests again and record the new results.</li></ol><div id="roundbox">Keep the function name and inputs.</div>
+
+   </div>
+</div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">B. Write the argument</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-jumping-cricket">
+<p>Let <b>R</b> mean reserved, <b>T</b> mean trained, and <b>K</b> mean that a kit is ready. Staff supply a rule <b>prepare : T → K</b>.</p><p><b>Prove R ∧ T → K ∧ R in your own words.</b></p><div id="roundbox">Write your reasoning inside the <b>/-</b> and <b>-/</b> comment markers. Identify the rule you use.</div>
+
+   </div>
+</div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">C. Complete the Lean proof</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-crawling-centipede">
+<pre><code class="language-plaintext">theorem readyWithReservation (R T K : Prop)
+    (prepare : T → K) : R ∧ T → K ∧ R := by
+  sorry</code></pre><p>Replace <b>sorry</b> with a proof. Keep the assumptions and conclusion exactly as given.</p><div id="roundbox">Write one sentence about what the theorem leaves unchecked.</div>
+
+   </div>
+</div>
+</div>
+
+
+
+<div class="definition-container">
+  <div class="definition-title">Reference answer</div>
+  <div class="definition-shadebox">
+  <div style="width: 800px;"></div>
+<div class="svm-flying-fly">
+A <a href="./files/Preliminary_Lab/Lean_Logic_Solution.html" target="_blank" rel="noopener noreferrer">reference answer</a> for Lab.lean.
+</div>
+   </div>
+</div>
+</textarea></section>
+
+</section>
+
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+
+<section class="qa-thanks-slide">
+<br>
+  <div class="qa-thanks-wrap">
+    <div class="qa-thanks-title wu-dance-pair" aria-label="Question and Answer"><span class="wu-dance-word wu-dance-question"><span class="wu-dance-letter" style="--wu-dance-delay:-0.00s">Q</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.14s">u</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.28s">e</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.42s">s</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.56s">t</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.70s">i</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.84s">o</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.98s">n</span></span><span class="wu-dance-and">&amp;</span><span class="wu-dance-word wu-dance-answer"><span class="wu-dance-letter" style="--wu-dance-delay:-0.00s">A</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.14s">n</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.28s">s</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.42s">w</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.56s">e</span><span class="wu-dance-letter" style="--wu-dance-delay:-0.70s">r</span></span></div>
+    <div class="qa-slides-qr" id="qaSlidesQr" hidden>
+      <div class="qa-slides-qr-label">Office Time</div>
+      <img src="./images/qr.png" alt="QR code for the presentation slides">
+    </div>
+    <div style="height: 150px;"></div>
+  </div>
+</section>
+<!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+</div>
+</div>
+	
+
+<script>
+(function () {
+  function initVisibleBubbles() {
+    if (window.__visibleCanvasBubblesStarted) return;
+    window.__visibleCanvasBubblesStarted = true;
+
+    const layer = document.getElementById('bubbleLayer');
+    if (!layer) return;
+
+    let canvas = document.getElementById('bubbleCanvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'bubbleCanvas';
+      layer.appendChild(canvas);
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const colors = [
+      'rgba(255,255,255,0.38)',
+      'rgba(187,247,208,0.34)',
+      'rgba(191,219,254,0.34)',
+      'rgba(254,240,138,0.30)',
+      'rgba(252,231,243,0.32)',
+      'rgba(221,214,254,0.32)'
+    ];
+
+    let bubbles = [];
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.ceil(window.innerWidth * dpr);
+      canvas.height = Math.ceil(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeBubble(now, delay) {
+      const radius = 5 + Math.random() * 11;
+      return {
+        start: now + delay,
+        duration: 30000 + Math.random() * 15000,
+        x: Math.random() * window.innerWidth,
+        y: window.innerHeight + radius + Math.random() * 35,
+        radius: radius,
+        drift: -90 + Math.random() * 180,
+        wobble: 8 + Math.random() * 22,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      };
+    }
+
+    function burst() {
+      const now = performance.now();
+      const count = 28 + Math.floor(Math.random() * 12);
+      for (let i = 0; i < count; i++) {
+        bubbles.push(makeBubble(now, i * 110));
+      }
+    }
+
+    function draw(now) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      bubbles = bubbles.filter(function (b) {
+        const t = (now - b.start) / b.duration;
+        if (t < 0) return true;
+        if (t > 1) return false;
+
+        const ease = 1 - Math.pow(1 - t, 1.8);
+        const x = b.x + b.drift * ease + Math.sin(t * Math.PI * 4) * b.wobble;
+        const y = b.y - (window.innerHeight + 120) * ease;
+        const alpha = Math.sin(Math.PI * t);
+
+        ctx.globalAlpha = 0.55 * alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        ctx.globalAlpha = 0.45 * alpha;
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.stroke();
+
+        return true;
+      });
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Show once when opened, then every 3 minutes.
+    burst();
+    setInterval(burst, 180000);
+    requestAnimationFrame(draw);
+  }
+
+  window.startBubbleAnimation = initVisibleBubbles;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVisibleBubbles);
+  } else {
+    initVisibleBubbles();
+  }
+})();
+</script>
+
+<script>
+  // Register the fullscreen handler after the button exists in the document.
+  // Keep this independent of any slide engine or external network scripts.
+  (function () {
+    const button = document.getElementById('fullscreenButton');
+    if (!button) return;
+
+    function updateButton() {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+
+    function fullscreenFailure(error) {
+      console.warn('Browser did not allow fullscreen:', error);
+      button.title = 'Fullscreen blocked. Open this page in a browser tab or press F11.';
+      button.setAttribute('aria-label', button.title);
+    }
+
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        const active = document.fullscreenElement || document.webkitFullscreenElement;
+        let result;
+        if (active) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (!exit) { fullscreenFailure('Fullscreen exit is unsupported'); return; }
+          result = exit.call(document);
+        } else {
+          const root = document.documentElement;
+          const enter = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+          if (!enter) { fullscreenFailure('Fullscreen is unsupported'); return; }
+          result = enter.call(root);
+        }
+        if (result && typeof result.catch === 'function') result.catch(fullscreenFailure);
+      } catch (error) {
+        fullscreenFailure(error);
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateButton);
+    document.addEventListener('webkitfullscreenchange', updateButton);
+    document.addEventListener('MSFullscreenChange', updateButton);
+    document.addEventListener('keydown', function (event) {
+      // Also handle Escape in presentation or embedded-view contexts.
+      if (event.key === 'Escape' && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+      }
+    }, true);
+    updateButton();
+  })();
+</script>
+<script>
+  /* Natural flying-bird choreography, scoped to the final Q&A slide only. */
+  (function animateNaturalThanksBird() {
+    'use strict';
+    const bird = document.querySelector('.flying-flyer');
+    const lastSlide = document.querySelector('.qa-thanks-slide');
+    if (!bird || !lastSlide) return;
+    const slidesQr = lastSlide.querySelector('#qaSlidesQr');
+
+    const svg = bird.querySelector('.flyer-bird-svg');
+    const backWing = bird.querySelector('.flyer-wing-back');
+    const frontWing = bird.querySelector('.flyer-wing-front');
+    const tail = bird.querySelector('.flyer-tail');
+    const pupil = bird.querySelector('.flyer-bird-pupil');
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    // Follow broad, flowing arcs: the bird circles the page but also sweeps
+    // through its middle, rather than tracing the same rectangular border.
+    const waypoints = [
+      [0.10, 0.22], [0.30, 0.09], [0.65, 0.065], [0.89, 0.23],
+      [0.92, 0.52], [0.76, 0.81], [0.46, 0.71], [0.25, 0.88],
+      [0.07, 0.68], [0.15, 0.40]
+    ];
+    const loopMs = 32500;
+    const svgWidth = 164;
+    const svgHeight = 92;
+    let phase = 0;
+    let lastTime = 0;
+    let visible = false;
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+    let birdWidth = bird.offsetWidth || 154;
+    let birdHeight = bird.offsetHeight || 82;
+    let x = 24, y = 84;
+    let facingRight = true;
+    let pitch = 0;
+    let wingPhase = 0;
+    let flapAmplitude = 28;
+    let cycleTime = 0;
+    let hoverTime = 0;
+    let hovered = false;
+    let isFocused = false;
+    let pointerX = null, pointerY = null;
+    let boostUntil = 0;
+    let nextBlink = 3100;
+    let blinkStart = -1000;
+    let hoverUsed = false;
+
+    // The SVG artwork is unchanged; a tiny eyelid lets it blink occasionally.
+    let eyelid = null;
+    if (svg) {
+      eyelid = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      eyelid.setAttribute('class', 'flyer-bird-eyelid');
+      eyelid.setAttribute('cx', '127');
+      eyelid.setAttribute('cy', '28');
+      eyelid.setAttribute('rx', '6');
+      eyelid.setAttribute('ry', '0');
+      eyelid.setAttribute('fill', '#00543d');
+      svg.appendChild(eyelid);
+    }
+
+    function isFinalSlide() {
+      return lastSlide.classList.contains('present');
+    }
+
+    function syncVisibility() {
+      const shouldShow = isFinalSlide();
+      if (visible === shouldShow) return;
+      visible = shouldShow;
+      bird.classList.toggle('flyer-visible', visible);
+      bird.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      bird.tabIndex = visible ? 0 : -1;
+      lastTime = performance.now();
+      if (visible) {
+        // Resume with an inviting fly-in whenever the presenter reaches Q&A.
+        phase = 0;
+        cycleTime = 0;
+        wingPhase = 0;
+        pitch = 0;
+        hoverTime = 0;
+        hoverUsed = false;
+      } else {
+        if (slidesQr) slidesQr.hidden = true;
+        hovered = false;
+        isFocused = false;
+      }
+    }
+
+    function catmullRom(p0, p1, p2, p3, t) {
+      const t2 = t * t, t3 = t2 * t;
+      return .5 * (2 * p1 + (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+    }
+
+    function pointAt(progress) {
+      const count = waypoints.length;
+      const pos = (((progress % 1) + 1) % 1) * count;
+      const index = Math.floor(pos);
+      const t = pos - index;
+      const p0 = waypoints[(index - 1 + count) % count];
+      const p1 = waypoints[index];
+      const p2 = waypoints[(index + 1) % count];
+      const p3 = waypoints[(index + 2) % count];
+      return {
+        x: catmullRom(p0[0], p1[0], p2[0], p3[0], t),
+        y: catmullRom(p0[1], p1[1], p2[1], p3[1], t)
+      };
+    }
+
+    function measure() {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      birdWidth = bird.offsetWidth || 154;
+      birdHeight = bird.offsetHeight || 82;
+    }
+
+    function updateFlight(now, dt) {
+      const activeHover = hovered || isFocused || hoverTime > 0;
+      const boost = now < boostUntil ? 1.9 : 1;
+      const flightRhythm = .94 + .17 * Math.sin(phase * Math.PI * 6) +
+        .10 * Math.sin(cycleTime * .49);
+      const speed = activeHover ? .025 : clamp(flightRhythm * boost, .52, 2.15);
+
+      // Briefly hover at one turn per lap, as a real bird might check its route.
+      if (!hoverUsed && phase >= .315) {
+        hoverTime = 850;
+        hoverUsed = true;
+      }
+      if (phase < .04 && hoverUsed && cycleTime > 15) hoverUsed = false;
+      hoverTime = Math.max(0, hoverTime - dt);
+      phase = (phase + dt / loopMs * speed) % 1;
+
+      const pos = pointAt(phase);
+      const ahead = pointAt(phase + .004);
+      const farther = pointAt(phase + .013);
+      const vx = ahead.x - pos.x;
+      const vy = ahead.y - pos.y;
+      const curve = vx * (farther.y - ahead.y) - vy * (farther.x - ahead.x);
+
+      // Point toward the direction of travel, lean into a curve, and float
+      // slightly in time with the wingbeats rather than bobbing mechanically.
+      if (Math.abs(vx) > .0013) {
+        const right = vx > 0;
+        if (right !== facingRight) {
+          facingRight = right;
+          if (svg) svg.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+        }
+      }
+      const bank = clamp(curve * 4200, -10, 10);
+      const climb = clamp(Math.atan2(vy, Math.abs(vx) + .004) * 8, -9, 9);
+      const tiltTarget = bank + climb * .48;
+      pitch += (tiltTarget - pitch) * (1 - Math.exp(-dt / 250));
+
+      const bob = Math.sin(wingPhase) * (activeHover ? 3.4 : 1.4) +
+        Math.sin(now * .0014) * 2.0;
+      const depth = .94 + .065 * Math.sin(phase * Math.PI * 4 + .5);
+      const margin = 15;
+      x = margin + pos.x * Math.max(0, viewportWidth - birdWidth - 2 * margin);
+      y = margin + pos.y * Math.max(0, viewportHeight - birdHeight - 2 * margin) + bob;
+      x = clamp(x, margin, Math.max(margin, viewportWidth - birdWidth - margin));
+      y = clamp(y, margin, Math.max(margin, viewportHeight - birdHeight - margin));
+      bird.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${pitch.toFixed(2)}deg) scale(${depth.toFixed(3)})`;
+
+      // Flap hard while climbing or hovering, then spread the wings and glide.
+      // Transitions between modes are eased so the motion never snaps.
+      const mode = cycleTime % 12.8;
+      const gliding = !activeHover && ((mode > 4.8 && mode < 7.7) || (mode > 11.3));
+      const desiredAmplitude = gliding ? 3 : activeHover ? 43 : 31;
+      flapAmplitude += (desiredAmplitude - flapAmplitude) *
+        (1 - Math.exp(-dt / 380));
+      const frequency = activeHover ? 17 : gliding ? 3.3 : 11.4;
+      wingPhase += dt * frequency / 1000;
+      const backAngle = -12 - Math.sin(wingPhase) * flapAmplitude;
+      const frontAngle = -9 - Math.sin(wingPhase + .35) * flapAmplitude * .92;
+      if (backWing) backWing.setAttribute('transform', `rotate(${backAngle.toFixed(2)} 78 49)`);
+      if (frontWing) frontWing.setAttribute('transform', `rotate(${frontAngle.toFixed(2)} 79 57)`);
+      if (tail) {
+        const wag = Math.sin(now * .0032) * 5 + bank * .4;
+        tail.setAttribute('transform', `rotate(${wag.toFixed(2)} 49 59)`);
+      }
+    }
+
+    function updateFace(now) {
+      if (pupil) {
+        const eyeX = 127, eyeY = 28;
+        let targetX = Math.sin(now * .00071) * 1.15;
+        let targetY = Math.cos(now * .0009) * .75;
+        if (pointerX !== null && pointerY !== null) {
+          const scale = Math.min(birdWidth / svgWidth, birdHeight / svgHeight);
+          const svgX = (birdWidth - svgWidth * scale) / 2;
+          const svgY = (birdHeight - svgHeight * scale) / 2;
+          const actualEyeX = x + svgX + (facingRight ? eyeX : svgWidth - eyeX) * scale;
+          const actualEyeY = y + svgY + eyeY * scale;
+          const dx = pointerX - actualEyeX;
+          const dy = pointerY - actualEyeY;
+          const distance = Math.hypot(dx, dy) || 1;
+          targetX = (facingRight ? dx : -dx) / distance * 2.15;
+          targetY = dy / distance * 2.15;
+        }
+        pupil.setAttribute('cx', (eyeX + targetX).toFixed(2));
+        pupil.setAttribute('cy', (eyeY + targetY).toFixed(2));
+      }
+      if (eyelid) {
+        if (now >= nextBlink) {
+          blinkStart = now;
+          nextBlink = now + 3100 + Math.random() * 4000;
+        }
+        const blinkElapsed = now - blinkStart;
+        const closed = blinkElapsed >= 0 && blinkElapsed < 190 ?
+          Math.sin(blinkElapsed / 190 * Math.PI) : 0;
+        eyelid.setAttribute('ry', (closed * 6.3).toFixed(2));
+      }
+    }
+
+    function frame(now) {
+      const dt = clamp(now - (lastTime || now), 0, 60);
+      lastTime = now;
+      if (visible && isFinalSlide()) {
+        // Always animate the bird on the Q&A slide. The previous reduced-motion
+        // branch froze it in place on Windows when animations were disabled.
+        cycleTime += dt / 1000;
+        updateFlight(now, dt);
+        updateFace(now);
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+    }, { passive: true });
+    bird.addEventListener('pointerenter', () => { hovered = true; });
+    bird.addEventListener('pointerleave', () => { hovered = false; });
+    bird.addEventListener('focus', () => { isFocused = true; });
+    bird.addEventListener('blur', () => { isFocused = false; });
+    bird.addEventListener('click', () => {
+      if (isFinalSlide() && slidesQr) slidesQr.hidden = false;
+      // A short playful burst of speed after a click, without opening a link.
+      boostUntil = performance.now() + 1950;
+      hoverTime = 0;
+      hovered = false;
+      bird.blur();
+    });
+    window.addEventListener('resize', () => { measure(); lastTime = performance.now(); }, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', measure, { passive: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      lastTime = performance.now();
+    });
+
+    // Observe the slide itself, so the bird disappears immediately when
+    // navigating away even if a plugin initializes Reveal asynchronously.
+    new MutationObserver(syncVisibility).observe(lastSlide, { attributes: true, attributeFilter: ['class'] });
+    function hookReveal() {
+      if (window.Reveal && typeof window.Reveal.on === 'function') {
+        window.Reveal.on('slidechanged', syncVisibility);
+        window.Reveal.on('ready', syncVisibility);
+      }
+      syncVisibility();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hookReveal);
+    } else {
+      hookReveal();
+    }
+    measure();
+    syncVisibility();
+    window.requestAnimationFrame(frame);
+  })();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  document.querySelectorAll(".delayed-formula").forEach(function (formula) {
+
+    let timer;
+
+    const observer = new IntersectionObserver(function (entries) {
+
+      entries.forEach(function (entry) {
+
+        clearTimeout(timer);
+
+        if (entry.isIntersecting) {
+
+          timer = setTimeout(function () {
+            formula.style.opacity = "1";
+          }, 5000);
+
+        } else {
+
+          formula.style.opacity = "0";
+
+        }
+
+      });
+
+    }, { threshold: 0.5 });
+
+    observer.observe(formula.closest(".question-container"));
+
+  });
+
+});
+</script>
+<script>
+(function () {
+  const timers = new WeakMap();
+  let audioContext;
+
+  function beep(frequency = 880, duration = 0.15) {
+    if (!audioContext || audioContext.state !== "running") return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.value = 0.3;
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, audioContext.currentTime + duration
+    );
+    oscillator.stop(audioContext.currentTime + duration);
+  }
+
+  document.addEventListener("click", function (e) {
+    const button = e.target.closest(
+      '.practice-timer a[href="#start"], ' +
+      '.practice-timer a[href="#reset"]'
+    );
+
+    if (!button) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const timer = button.closest(".practice-timer");
+    const readout = timer.querySelector("[data-readout]");
+    const duration = Number(timer.dataset.seconds) || 60;
+
+    function display(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+
+      readout.textContent =
+        String(m).padStart(2, "0") + ":" +
+        String(s).padStart(2, "0");
+
+      readout.style.fontWeight = "bold";
+      readout.style.fontSize =
+        seconds <= 10 ? "60px" : "36px";
+
+      readout.style.color =
+        seconds <= 10 ? "red" : "";
+    }
+
+    // Reset button
+    if (button.getAttribute("href") === "#reset") {
+      clearInterval(timers.get(timer));
+      timers.delete(timer);
+      display(duration);
+      return;
+    }
+
+    // Prevent multiple countdowns
+    if (timers.has(timer)) return;
+
+    // Enable sound after clicking Start
+    try {
+      if (!audioContext) {
+        audioContext = new (
+          window.AudioContext || window.webkitAudioContext
+        )();
+      }
+      audioContext.resume().catch(() => {});
+    } catch (error) {
+      console.warn("Audio is unavailable.", error);
+    }
+
+    const endTime = Date.now() + duration * 1000;
+    let previousSecond = duration;
+
+    display(duration);
+
+    const interval = setInterval(function () {
+      const remaining = Math.max(
+        0, Math.ceil((endTime - Date.now()) / 1000)
+      );
+
+      if (remaining === previousSecond) return;
+
+      previousSecond = remaining;
+      display(remaining);
+
+      // Warning sound during the last 10 seconds
+      if (remaining <= 10 && remaining > 0) {
+        beep(880, 0.15);
+      }
+
+      // Final alarm
+      if (remaining === 0) {
+        beep(1200, 1);
+        clearInterval(interval);
+        timers.delete(timer);
+      }
+
+    }, 100);
+
+    timers.set(timer, interval);
+  }, true);
+})();
+</script>
+<script src="./reveal.js/dist/reveal.js"></script>
+<script src="./reveal.js/plugin/zoom/zoom.js"></script>
+<script src="./reveal.js/plugin/notes/notes.js"></script>
+<script src="./reveal.js/plugin/search/search.js"></script>
+<script src="./reveal.js/plugin/markdown/markdown.js"></script>
+<script src="./reveal.js/plugin/highlight/highlight.js"></script>
+<script src="./reveal.js/plugin/math/math.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/settings.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/xinxingwu-uk/xinxingwu-uk/slides/effects.js"></script>
+<!--<script src="./js/settings.js"></script>-->
+<!--<script src="./js/effects.js"></script>-->
+<script src="./js/svm_climbing_ant.js"></script>
+<script src="./js/svm_flying_fly.js"></script>
+<script src="./js/svm_crawling_centipede.js"></script>
+<script src="./js/svm_flying_mosquito.js"></script>
+<script src="./js/svm_jumping_cricket.js"></script>
+<script src="./js/svm_crawling_spider.js"></script>
+<script src="./js/svm_web_spider.js"></script>
+
+</body>
+</html>

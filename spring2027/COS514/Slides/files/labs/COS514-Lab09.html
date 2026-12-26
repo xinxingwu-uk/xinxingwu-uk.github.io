@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COS 514 • Week 11  ·  Lab 9  ·  The Price of a Miss</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#172b27;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#0b493b;border-bottom:5px solid #e9ba43;color:white}
+.wrap{max-width:940px;margin:auto;padding:26px 32px}header .wrap{padding-bottom:22px}h1{font-size:clamp(1.55rem,4vw,2.1rem);line-height:1.15;margin:5px 0 12px;font-weight:700}.label,small{font-size:.8rem;letter-spacing:.085em;font-weight:700;text-transform:uppercase}.label{color:#12674f;margin:0}small{color:#d9efdd}header p{margin:6px 0;font-size:.98rem}nav{background:white;border-bottom:1px solid #d3dfd9}nav .wrap{padding-block:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #93afa3;background:white;border-radius:6px;padding:8px 12px;max-width:100%}select{flex:auto;min-width:110px;width:290px}button,summary{cursor:pointer;color:#0c513f;font-weight:650}button.primary{background:#0e5946;color:#fff;border-color:#0e5946}button:hover{box-shadow:0 0 0 2px #9dbbb0}button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #ce9425;outline-offset:3px}
+article{background:white;padding:26px 32px;border:1px solid #dae3df;border-radius:10px}article+article{margin-top:22px}h2{color:#143e32;margin:3px 0 8px;line-height:1.25;font-size:1.72rem}h3{font-size:1.13rem;color:#133d33;margin:20px 0 8px}li{margin:0 0 8px;padding-left:4px}li::marker{font-weight:bold;color:#0d664c}ol{padding-left:25px}p{margin:.55em 0}summary{padding:2px 0}details,.check{background:#ebf6ef;padding:11px 16px;border-left:4px solid #187051;margin:14px 0}.check{border-color:#c49023;background:#fff7e2}hr{border:0;border-top:1px solid #cfddd6;margin:26px 0}.prompt{font-size:1.08rem;font-weight:500}.muted{font-size:.92rem;color:#435d54}.start{font-size:.95rem;margin:0 0 18px}.field{margin:15px 0;display:block;font-size:.97rem;font-weight:600}textarea{display:block;width:100%;font-size:1rem;line-height:1.45;font-weight:400;margin-top:7px;resize:vertical;min-height:96px;background:#fbfdfc}.actions{display:flex;gap:12px;flex-wrap:wrap}.paper{display:none}footer{margin-top:18px;font-size:.9rem;color:#435d54}code{overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;font-size:.92rem}a{color:#115c4f}
+@media(max-width:650px){.wrap{padding:18px 12px}article{padding:19px 15px}.grid{display:block}select{width:100%}button{font-size:.9rem}h2{font-size:1.46rem}}
+@media print{@page{margin:16mm}body{background:white;font-size:10.4pt;line-height:1.32}header{background:white;color:black;border-bottom:1px solid #aaa}header p,nav,.actions,textarea,.muted,footer,.start,button,details{display:none}small,.label{color:#174737;font-size:9pt}h1{font-size:16pt;margin:4px 0}h2{font-size:16pt}h3{font-size:11pt}article{border:0;padding:0;margin:0}article+article{break-before:page}.wrap,header .wrap{padding:5px 0}p,.prompt,.grid,.field{font-size:10pt}.paper{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:58pt;border:1px solid #aaa;margin-top:6px;padding:6px;font-weight:400}.field{break-inside:avoid}.responses{break-before:page}li{margin:0 0 5px}hr{margin:15px 0}h2,h3{break-after:avoid}}
+</style></head><body>
+<header><div class="wrap"><small>Kentucky State University &nbsp; / &nbsp; COS 514 &nbsp; / &nbsp; Spring 2027</small>
+<h1>Database and Data Mining</h1><p>Work through the first case together. Submit your own analysis of the second case in Canvas.</p></div></header>
+<nav aria-label="Lab information"><div class="wrap"><b>Lab workbook</b><span>Week 11  ·  Lab 9  ·  The Price of a Miss</span></div></nav><main class="wrap"><p class="start">Extract the course files first. Use the tables in <code>data/</code> and the database <code>data/cafe.sqlite</code>. Save an independent workflow for the take-home case. Submit only that case for each lab.</p><article id="Lab09" data-title="Week 11  ·  Lab 9  ·  The Price of a Miss">
+<p class="label">Week 11 &nbsp; / &nbsp; In class &nbsp; / &nbsp; Guided practice</p>
+<h2>False Alarm Friday</h2><p class="prompt">A missed delay costs four staff minutes. A false alarm costs one. Which of two warning systems uses less staff time on the same orders?</p>
+<p class="muted">Start with <code>Week11.ows</code> or a blank Orange canvas.  See the Week 11 block of <code>InClass.sql</code> for the SQLite check.</p>
+<ol><li>Load train_late.tab. Send Logistic Regression and a 100-tree Random Forest to one Test and Score. Use five stratified folds.</li><li>Set Yes as positive. Compare ROC curves. In Confusion Matrix record FN and FP for each learner at its default decision rule.</li><li>Calculate 4 × FN + FP. Compare the cost ranking with the accuracy ranking. Inspect one error of each type when available.</li><li>Try a paper check. System A misses 10 and raises 5 false alarms. System B misses 3 and raises 18 false alarms.</li></ol><details><summary>Check the in-class result</summary><p>A costs 45 staff minutes and B costs 30. If both errors cost one minute, A costs 15 and B costs 21. The error counts stay fixed while the decision changes.</p></details>
+<hr><p class="label">Lab 9 &nbsp; / &nbsp; After class &nbsp; / &nbsp; 4 points</p>
+<h2>The Price of a Miss</h2><p class="prompt">On busy days a missed warning is costly. On quiet days a false alarm ties up the only runner. Would the same classifier suit both policies?</p><ol><li>Add Constant, kNN with k = 5 and SVM with RBF kernel and C = 1 to the class learners. Evaluate all five together.</li><li>Record settings, CA, AUC, F1, precision and recall. Compare the Yes ROC curves and collect each learner’s FN and FP counts.</li><li>Rank the models by 4 × FN + FP. Reuse those exact errors to rank them by FN + 2 × FP. Document ties.</li><li>Inspect two errors by ID in Data Table. Report queue and staff, recommend a policy for each day and identify a cost assumption.</li></ol>
+<p class="check"><strong>Check your work.</strong> For each learner, use the same FN and FP counts under both policies. If a score is undefined, explain why. Avoid changing folds or thresholds between policies.</p>
+<h3>What to submit in Canvas</h3><p>Lab09.ows, model settings, score and cost table, ROC screenshot, confusion matrices and two annotated error cases.</p>
+<div class="responses"><p class="label">COS 514 &nbsp; / &nbsp; Week 11 &nbsp; / &nbsp; Lab 9</p>
+<h2>The Price of a Miss</h2><h3>Record your results</h3>
+<p class="muted">Use these prompts for your report. Text stays in this tab until you close or reload it. Save your notes before leaving. Add the requested screenshots and files separately.</p>
+<label class="field">Learner | settings | CA | AUC | F1 | precision | recall<textarea rows="4" aria-label="Learner | settings | CA | AUC | F1 | precision | recall"></textarea><span class="paper"></span></label><label class="field">Learner | FN | FP | busy-day cost | quiet-day cost | rank under each policy<textarea rows="4" aria-label="Learner | FN | FP | busy-day cost | quiet-day cost | rank under each policy"></textarea><span class="paper"></span></label><label class="field">Two error IDs and their context. What would make you change the recommendation?<textarea rows="4" aria-label="Two error IDs and their context. What would make you change the recommendation?"></textarea><span class="paper"></span></label><p><b>Five checks, one point each.</b> Identify the data, show the connections, report the settings, verify the numbers and interpret the result.</p>
+<div class="actions"><button type="button" data-action="save" class="primary">Save Lab 9 notes (.txt)</button><button type="button" data-action="print">Print this lab</button></div><p class="muted" role="status"></p></div></article><footer>Week 8 is the midterm. Week 9 is spring break with no class or work due. Lab 8 begins in Week 10. Week 16 is the project and presentation.</footer></main><script>
+(function(){
+ const sheets=Array.from(document.querySelectorAll('article'));
+ function capture(sheet){
+  sheet.querySelectorAll('textarea').forEach(t=>{t.nextElementSibling.textContent=t.value;});
+ }
+ addEventListener('beforeprint',()=>sheets.forEach(capture));
+ document.addEventListener('click',ev=>{
+  let b=ev.target.closest('button');if(!b)return;
+  const a=b.closest('article');capture(a);
+  if(b.dataset.action==='print'){window.print();return}
+  const notes=Array.from(a.querySelectorAll('textarea')).map(t=>t.getAttribute('aria-label')+'\n'+(t.value.trim()||'[incomplete]')).join('\n\n');
+  const txt=['COS 514 • Spring 2027',a.dataset.title,'',notes,'','Submit the requested files and screenshots with your notes.'].join('\n');
+  let url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  let link=document.createElement('a');link.href=url;link.download=a.id+'-notes.txt';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),20000);
+  a.querySelector('[role=status]').textContent='Notes export requested. Check your Downloads folder for '+a.id+'-notes.txt.';
+ });
+})();
+</script></body></html>
